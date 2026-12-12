@@ -45,8 +45,8 @@ const HEADERS = {
 /** How many servers we keep per game for the ranking pages. */
 export const TOP_N = 300;
 
+// proto3 leaves out zero values, so a missing iconVersion means version 0, not "no icon".
 function iconUrl(id: string, iconVersion: number | undefined) {
-  if (iconVersion === undefined || iconVersion === null) return null;
   return `https://servers-live.fivem.net/servers/icon/${id}/${iconVersion}.png`;
 }
 
@@ -79,7 +79,7 @@ function toSummary(s: RawServer, game: GameId): Omit<ServerSummary, "rank"> {
     mapname: cleanText(s.mapname).slice(0, 40),
     tags: parseTags(s.vars.tags),
     locale: s.vars.locale && s.vars.locale !== "root-AQ" ? s.vars.locale : "",
-    icon: s.iconVersion ? iconUrl(s.id, s.iconVersion) : null,
+    icon: iconUrl(s.id, s.iconVersion ?? 0),
     boosts: Math.max(0, s.upvotePower),
     game,
   };

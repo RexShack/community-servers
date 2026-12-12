@@ -7,9 +7,23 @@ import { ServerRow } from "./server-row";
 type Sort = "players" | "fill" | "boosts";
 const PAGE = 50;
 
+function langOf(locale: string) {
+  return locale.split(/[-_]/)[0]?.toLowerCase() ?? "";
+}
+
+const displayNames = new Intl.DisplayNames(["en"], { type: "language" });
+function langName(code: string) {
+  try {
+    return displayNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export function ServerTable({ servers }: { servers: ServerSummary[] }) {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
+  const [lang, setLang] = useState("");
   const [sort, setSort] = useState<Sort>("players");
   const [limit, setLimit] = useState(PAGE);
   const q = useDeferredValue(query.trim().toLowerCase());
@@ -24,6 +38,15 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
       .map(([t]) => t);
   }, [servers]);
 
+  const languages = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of servers) {
+      const code = langOf(s.locale);
+      if (code) counts.set(code, (counts.get(code) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([code, n]) => ({ code, n, label: langName(code) }));
+  }, [servers]);
+
   const filtered = useMemo(() => {
     let list = servers;
     if (q) {
@@ -36,6 +59,7 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
       );
     }
     if (tag) list = list.filter((s) => s.tags.includes(tag));
+    if (lang) list = list.filter((s) => langOf(s.locale) === lang);
     if (sort === "fill") {
       const fill = (s: ServerSummary) => (s.maxPlayers > 0 ? s.players / s.maxPlayers : 0);
       list = [...list].sort((a, b) => fill(b) - fill(a) || b.players - a.players);
@@ -43,7 +67,7 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
       list = [...list].sort((a, b) => b.boosts - a.boosts || b.players - a.players);
     }
     return list;
-  }, [servers, q, tag, sort]);
+  }, [servers, q, tag, lang, sort]);
 
   return (
     <div>
@@ -58,6 +82,24 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
           placeholder="Search servers, tags or game modes…"
           className="w-full flex-1 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-accent"
         />
+        {languages.length > 1 && (
+          <select
+            value={lang}
+            onChange={(e) => {
+              setLang(e.target.value);
+              setLimit(PAGE);
+            }}
+            aria-label="Language"
+            className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm outline-none focus:border-accent"
+          >
+            <option value="">All languages</option>
+            {languages.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label} ({l.n})
+              </option>
+            ))}
+          </select>
+        )}
         <div className="flex shrink-0 gap-1 rounded-lg border border-border bg-surface p-1 text-sm">
           {(
             [
