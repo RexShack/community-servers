@@ -63,3 +63,55 @@ body {
 .live-dot {
   animation: pulse-dot 2s ease-in-out infinite;
 }
+
+/* Long-form text on the Terms and Privacy pages. */
+.legal {
+  color: #c9ccd1;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.legal h2 {
+  margin-top: 2.5rem;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.legal section:first-child h2 {
+  margin-top: 0;
+}
+.legal h3 {
+  margin-top: 1.5rem;
+  color: var(--foreground);
+  font-weight: 600;
+}
+.legal p,
+.legal ul {
+  margin-top: 0.85rem;
+}
+.legal ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.legal li + li {
+  margin-top: 0.4rem;
+}
+.legal strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.legal a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal a:hover {
+  color: var(--accent);
+}
+.legal code {
+  font-family: var(--font-geist-mono);
+  font-size: 0.85em;
+  background: var(--surface-2);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}

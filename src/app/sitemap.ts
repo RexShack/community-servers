@@ -4,7 +4,7 @@ import { getAllRankings } from "@/lib/servers";
 import { GAME_IDS } from "@/lib/games";
 import { absoluteUrl } from "@/lib/site";
 
-// Home, every game page, and every ranked server (top 300 per game). Rebuilt hourly so servers
+// Home, every game page, the legal pages, and every ranked server (top 300 per game). Rebuilt hourly so servers
 // that drop out of the rankings leave the sitemap too.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
@@ -18,6 +18,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "hourly" as const,
       priority: 0.9,
+    })),
+    ...["/terms", "/privacy"].map((path) => ({
+      url: absoluteUrl(path),
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
     })),
     ...GAME_IDS.flatMap((game) =>
       all[game].servers.map((s) => ({

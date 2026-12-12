@@ -67,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="flex-1">{children}</main>
         <footer className="mt-16 border-t border-border">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr_1fr] sm:px-6">
             <div>
               <div className="flex items-center gap-2.5">
                 <Logo className="h-6 w-6" />
@@ -102,10 +102,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <li><Link href="/api/servers" prefetch={false} className="hover:text-foreground">JSON API</Link></li>
               </ul>
             </div>
+            <div>
+              <p className="font-medium">Legal</p>
+              <ul className="mt-3 space-y-2 text-muted">
+                <li><Link href="/terms" className="hover:text-foreground">Terms of Service</Link></li>
+                <li><Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link></li>
+              </ul>
+            </div>
           </div>
           <div className="border-t border-border">
             <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
-              Not affiliated with Cfx.re, Rockstar Games, Take-Two Interactive, Bohemia Interactive or DZSA Launcher. Server names and images belong to
+              Not affiliated with Cfx.re, Rockstar Games, Take-Two Interactive, Bohemia Interactive, DZSA Launcher, The Fun Pimps or Valve. Server names and images belong to
               their owners.
             </p>
           </div>
