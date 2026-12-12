@@ -1,50 +1,76 @@
 import Link from "next/link";
 import type { ServerSummary } from "@/lib/servers";
 import { GAMES } from "@/lib/games";
+import { langName, langOf } from "@/lib/format";
 import { ServerIcon } from "./server-icon";
 import { PlayerBar } from "./player-bar";
+import { RankBadge } from "./rank-badge";
 
-export function ServerRow({ server, compact = false }: { server: ServerSummary; compact?: boolean }) {
-  const game = GAMES[server.game];
-  const medal = server.rank === 1 ? "#f5c542" : server.rank === 2 ? "#cfd4da" : server.rank === 3 ? "#cd7f32" : undefined;
+export const ROW_GRID =
+  "grid grid-cols-[2.25rem_minmax(0,1fr)_7rem] sm:grid-cols-[2.75rem_minmax(0,1fr)_9rem] md:grid-cols-[2.75rem_minmax(0,1fr)_7rem_9rem] lg:grid-cols-[2.75rem_minmax(0,1fr)_13rem_7rem_9.5rem] items-center gap-x-3 sm:gap-x-4";
+
+export function TableHeader() {
   return (
-    <li>
+    <div className={`${ROW_GRID} border-b border-border px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-subtle`}>
+      <span className="text-center">#</span>
+      <span>Server</span>
+      <span className="hidden lg:block">Tags</span>
+      <span className="hidden md:block">Language</span>
+      <span className="text-right">Players</span>
+    </div>
+  );
+}
+
+export function ServerRow({ server }: { server: ServerSummary }) {
+  const game = GAMES[server.game];
+  const lang = langName(langOf(server.locale));
+  return (
+    <li className="border-b border-border last:border-b-0">
       <Link
         href={`/server/${server.id}`}
-        className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition hover:border-border hover:bg-surface sm:gap-4"
+        className={`${ROW_GRID} group px-4 py-3 transition-colors hover:bg-surface-2`}
       >
-        <span
-          className="w-8 shrink-0 text-center font-mono text-sm tabular-nums text-muted sm:w-10 sm:text-base"
-          style={medal ? { color: medal, fontWeight: 700 } : undefined}
-        >
-          {server.rank}
+        <span className="flex justify-center">
+          <RankBadge rank={server.rank} />
         </span>
-        <ServerIcon src={server.icon} name={server.name} size={compact ? 36 : 44} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium group-hover:text-white">{server.name}</p>
-          {!compact && (server.description || server.tags.length > 0) && (
-            <p className="mt-0.5 truncate text-sm text-muted">
-              {server.description || server.tags.map((t) => `#${t}`).join(" ")}
-            </p>
-          )}
-          {!compact && server.tags.length > 0 && server.description && (
-            <div className="mt-1.5 hidden flex-wrap gap-1 sm:flex">
-              {server.tags.slice(0, 5).map((t) => (
-                <span key={t} className="rounded bg-surface-2 px-1.5 py-0.5 text-[11px] text-muted">
-                  {t}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-        {!compact && server.boosts > 0 && (
-          <span className="hidden shrink-0 text-xs text-muted md:block" title="Cfx.re boosts">
-            ▲ {server.boosts}
+        <span className="flex min-w-0 items-center gap-3">
+          <ServerIcon src={server.icon} name={server.name} size={40} />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium text-foreground group-hover:text-white">
+              {server.name}
+            </span>
+            <span className="mt-0.5 block truncate text-[13px] text-muted">
+              {server.description || server.gametype || "Community server"}
+            </span>
           </span>
-        )}
-        <div className={compact ? "w-24 shrink-0" : "w-28 shrink-0 sm:w-36"}>
+        </span>
+        <span className="hidden min-w-0 flex-wrap gap-1 overflow-hidden lg:flex lg:max-h-6">
+          {server.tags.slice(0, 3).map((t) => (
+            <span key={t} className="truncate rounded border border-border bg-surface-2 px-1.5 py-0.5 text-[11px] text-muted">
+              {t}
+            </span>
+          ))}
+        </span>
+        <span className="hidden truncate text-[13px] text-muted md:block">{lang || "—"}</span>
+        <PlayerBar players={server.players} max={server.maxPlayers} color={game.accent} />
+      </Link>
+    </li>
+  );
+}
+
+export function MiniServerRow({ server }: { server: ServerSummary }) {
+  const game = GAMES[server.game];
+  return (
+    <li className="border-b border-border last:border-b-0">
+      <Link href={`/server/${server.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2">
+        <span className="w-8 shrink-0 text-center">
+          <RankBadge rank={server.rank} />
+        </span>
+        <ServerIcon src={server.icon} name={server.name} size={32} />
+        <span className="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-white">{server.name}</span>
+        <span className="w-24 shrink-0 sm:w-28">
           <PlayerBar players={server.players} max={server.maxPlayers} color={game.accent} />
-        </div>
+        </span>
       </Link>
     </li>
   );

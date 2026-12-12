@@ -5,9 +5,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getRankings, getServer } from "@/lib/servers";
 import { GAMES } from "@/lib/games";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, langName, langOf } from "@/lib/format";
 import { ServerIcon } from "@/components/server-icon";
-import { PlayerBar } from "@/components/player-bar";
 
 export async function generateMetadata({ params }: PageProps<"/server/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -21,8 +20,8 @@ export async function generateMetadata({ params }: PageProps<"/server/[id]">): P
 
 export default function ServerPage({ params }: PageProps<"/server/[id]">) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-surface" />}>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <Suspense fallback={<div className="h-72 animate-pulse rounded-xl border border-border bg-surface" />}>
         <ServerDetails params={params} />
       </Suspense>
     </div>
@@ -44,43 +43,57 @@ async function ServerDetails({ params }: { params: PageProps<"/server/[id]">["pa
       : `https://${discord}`
     : null;
 
+  const fill = server.maxPlayers > 0 ? Math.round((server.players / server.maxPlayers) * 100) : null;
+  const lang = langName(langOf(server.locale));
+
   return (
     <article>
-      <Link href={`/${server.game}`} className="text-sm text-muted hover:text-foreground">
-        ← Top {game.name} servers
-      </Link>
+      <nav className="text-sm text-muted">
+        <Link href="/" className="hover:text-foreground">Overview</Link>
+        <span className="mx-2 text-subtle">/</span>
+        <Link href={`/${server.game}`} className="hover:text-foreground">{game.name}</Link>
+        <span className="mx-2 text-subtle">/</span>
+        <span className="text-foreground">{server.name}</span>
+      </nav>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-surface">
-        {server.banner && (
+      <div className="mt-5 overflow-hidden rounded-xl border border-border bg-surface">
+        {server.banner ? (
           <img
             src={server.banner}
             alt=""
-            className="max-h-56 w-full object-cover"
+            className="aspect-[4/1] max-h-52 w-full object-cover"
             referrerPolicy="no-referrer"
             loading="lazy"
           />
+        ) : (
+          <div
+            className="h-20 w-full"
+            style={{ background: `linear-gradient(120deg, ${game.accent}33, transparent 70%)` }}
+          />
         )}
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-          <ServerIcon src={server.icon} name={server.name} size={72} />
+        <div className="flex flex-col gap-6 p-5 sm:p-6 md:flex-row md:items-start">
+          <div className="-mt-12 shrink-0 rounded-xl border-4 border-surface bg-surface">
+            <ServerIcon src={server.icon} name={server.name} size={80} />
+          </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded px-2 py-0.5 font-medium text-black" style={{ background: game.accent }}>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2 py-0.5 text-muted">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: game.accent }} />
                 {game.name}
               </span>
-              {rank && <span className="rounded bg-surface-2 px-2 py-0.5 text-muted">Rank #{rank}</span>}
-              {server.boosts > 0 && (
-                <span className="rounded bg-surface-2 px-2 py-0.5 text-muted">▲ {server.boosts} boosts</span>
-              )}
-              {server.locale && <span className="rounded bg-surface-2 px-2 py-0.5 text-muted">{server.locale}</span>}
+              {lang && <span className="rounded-md border border-border bg-surface-2 px-2 py-0.5 text-muted">{lang}</span>}
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2 py-0.5 text-muted">
+                <span className="live-dot h-1.5 w-1.5 rounded-full bg-live" />
+                Online
+              </span>
             </div>
-            <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">{server.name}</h1>
-            {server.description && <p className="mt-1 text-muted">{server.description}</p>}
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{server.name}</h1>
+            {server.description && <p className="mt-1.5 max-w-2xl text-muted">{server.description}</p>}
           </div>
-          <div className="flex w-full flex-col gap-2 sm:w-56">
-            <PlayerBar players={server.players} max={server.maxPlayers} color={game.accent} />
+          <div className="flex w-full flex-col gap-2 md:w-60">
             <a
               href={launchUrl}
-              className="mt-2 rounded-lg bg-accent px-4 py-2.5 text-center font-medium text-black hover:brightness-110"
+              className="rounded-lg bg-foreground px-4 py-2.5 text-center text-sm font-medium text-background transition hover:bg-white"
             >
               Connect in {game.name}
             </a>
@@ -88,41 +101,65 @@ async function ServerDetails({ params }: { params: PageProps<"/server/[id]">["pa
               href={joinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-border px-4 py-2 text-center text-sm hover:border-muted"
+              className="rounded-lg border border-border-strong px-4 py-2.5 text-center font-mono text-xs text-muted transition hover:bg-surface-2 hover:text-foreground"
             >
               cfx.re/join/{server.id}
             </a>
+            {discordUrl && (
+              <a
+                href={discordUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="rounded-lg border border-border-strong px-4 py-2.5 text-center text-sm text-muted transition hover:bg-surface-2 hover:text-foreground"
+              >
+                Discord ↗
+              </a>
+            )}
           </div>
         </div>
       </div>
 
+      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-4">
+        <Stat label="Players online" value={formatNumber(server.players)} />
+        <Stat label="Capacity" value={server.maxPlayers ? formatNumber(server.maxPlayers) : "—"} hint={fill !== null ? `${fill}% full` : undefined} />
+        <Stat label={`${game.name} rank`} value={rank ? `#${rank}` : "—"} hint={rank ? "By players online" : "Outside the top 300"} />
+        <Stat label="Boosts" value={formatNumber(server.boosts)} hint="Cfx.re upvote power" />
+      </div>
+
       <div className="mt-6 grid gap-6 md:grid-cols-3">
-        <section className="rounded-2xl border border-border bg-surface/60 p-5 md:col-span-2">
-          <h2 className="font-semibold">Players online ({formatNumber(server.playerList.length || server.players)})</h2>
+        <section className="overflow-hidden rounded-xl border border-border bg-surface md:col-span-2">
+          <header className="flex items-center justify-between border-b border-border px-5 py-3.5">
+            <h2 className="text-sm font-semibold">Players online</h2>
+            <span className="font-mono text-xs text-muted">{formatNumber(server.playerList.length || server.players)}</span>
+          </header>
           {server.playerList.length > 0 ? (
-            <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-              {server.playerList.slice(0, 200).map((p, i) => (
-                <li key={`${p.name}-${i}`} className="flex justify-between gap-2 border-b border-border/50 py-1">
+            <ul className="grid max-h-[28rem] grid-cols-1 overflow-y-auto text-sm sm:grid-cols-2">
+              {server.playerList.slice(0, 300).map((p, i) => (
+                <li key={`${p.name}-${i}`} className="flex justify-between gap-2 border-b border-border/60 px-5 py-2">
                   <span className="truncate">{p.name || "Unnamed"}</span>
-                  <span className="shrink-0 font-mono text-xs text-muted">{p.ping} ms</span>
+                  <span className="shrink-0 font-mono text-xs text-subtle">{p.ping} ms</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-muted">This server doesn&apos;t share its player list.</p>
+            <p className="px-5 py-10 text-center text-sm text-muted">This server doesn&apos;t share its player list.</p>
           )}
         </section>
 
         <aside className="flex flex-col gap-6">
-          <section className="rounded-2xl border border-border bg-surface/60 p-5 text-sm">
-            <h2 className="font-semibold">Details</h2>
-            <dl className="mt-3 flex flex-col gap-2">
+          <section className="overflow-hidden rounded-xl border border-border bg-surface text-sm">
+            <header className="border-b border-border px-5 py-3.5">
+              <h2 className="font-semibold">Details</h2>
+            </header>
+            <dl className="divide-y divide-border">
               {server.gametype && <Row label="Game mode" value={server.gametype} />}
               {server.mapname && <Row label="Map" value={server.mapname} />}
               {server.vars.sv_enforceGameBuild && <Row label="Game build" value={server.vars.sv_enforceGameBuild} />}
-              {server.vars.onesync_enabled && <Row label="OneSync" value={server.vars.onesync_enabled === "true" ? "On" : "Off"} />}
+              {server.vars.onesync_enabled && (
+                <Row label="OneSync" value={server.vars.onesync_enabled === "true" ? "Enabled" : "Disabled"} />
+              )}
               {server.owner && (
-                <div className="flex justify-between gap-2">
+                <div className="flex justify-between gap-3 px-5 py-2.5">
                   <dt className="text-muted">Owner</dt>
                   <dd className="truncate">
                     {server.owner.profile ? (
@@ -137,25 +174,17 @@ async function ServerDetails({ params }: { params: PageProps<"/server/[id]">["pa
               )}
               <Row label="Resources" value={formatNumber(server.resources.length)} />
             </dl>
-            {discordUrl && (
-              <a
-                href={discordUrl}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="mt-4 block rounded-lg border border-border py-2 text-center hover:border-muted"
-              >
-                Join their Discord
-              </a>
-            )}
           </section>
 
           {server.tags.length > 0 && (
-            <section className="rounded-2xl border border-border bg-surface/60 p-5">
-              <h2 className="text-sm font-semibold">Tags</h2>
-              <div className="mt-3 flex flex-wrap gap-1.5">
+            <section className="overflow-hidden rounded-xl border border-border bg-surface">
+              <header className="border-b border-border px-5 py-3.5">
+                <h2 className="text-sm font-semibold">Tags</h2>
+              </header>
+              <div className="flex flex-wrap gap-1.5 p-5">
                 {server.tags.map((t) => (
-                  <span key={t} className="rounded-full border border-border px-2.5 py-1 text-xs text-muted">
-                    #{t}
+                  <span key={t} className="rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-muted">
+                    {t}
                   </span>
                 ))}
               </div>
@@ -165,13 +194,16 @@ async function ServerDetails({ params }: { params: PageProps<"/server/[id]">["pa
       </div>
 
       {server.resources.length > 0 && (
-        <details className="mt-6 rounded-2xl border border-border bg-surface/60 p-5">
-          <summary className="cursor-pointer text-sm font-semibold">
-            Resources ({formatNumber(server.resources.length)})
+        <details className="group mt-6 overflow-hidden rounded-xl border border-border bg-surface">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-sm font-semibold">
+            <span>Resources</span>
+            <span className="font-mono text-xs font-normal text-muted">
+              {formatNumber(server.resources.length)} <span className="ml-1 inline-block transition group-open:rotate-180">▾</span>
+            </span>
           </summary>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5 border-t border-border p-5">
             {server.resources.map((r) => (
-              <span key={r} className="rounded bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted">
+              <span key={r} className="rounded border border-border bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted">
                 {r}
               </span>
             ))}
@@ -182,9 +214,19 @@ async function ServerDetails({ params }: { params: PageProps<"/server/[id]">["pa
   );
 }
 
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="bg-surface px-5 py-4">
+      <p className="text-xs text-muted">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{value}</p>
+      {hint && <p className="mt-0.5 text-xs text-subtle">{hint}</p>}
+    </div>
+  );
+}
+
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-2">
+    <div className="flex justify-between gap-3 px-5 py-2.5">
       <dt className="text-muted">{label}</dt>
       <dd className="truncate text-right">{value}</dd>
     </div>

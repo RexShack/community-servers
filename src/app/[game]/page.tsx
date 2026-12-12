@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getRankings } from "@/lib/servers";
@@ -6,6 +7,7 @@ import { GAMES, GAME_IDS, isGameId, type GameId } from "@/lib/games";
 import { formatNumber } from "@/lib/format";
 import { ServerTable } from "@/components/server-table";
 import { DataError, ListSkeleton } from "@/components/data-error";
+import { UpdatedAgo } from "@/components/updated-ago";
 
 export function generateStaticParams() {
   return GAME_IDS.map((game) => ({ game }));
@@ -26,36 +28,61 @@ export default async function GamePage({ params }: PageProps<"/[game]">) {
   if (!isGameId(game)) notFound();
   const g = GAMES[game];
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <p className="text-xs uppercase tracking-widest" style={{ color: g.accent }}>
-        {g.title}
-      </p>
-      <h1 className="font-display text-4xl">Top {g.name} servers</h1>
-      <Suspense fallback={<div className="mt-8"><ListSkeleton rows={12} /></div>}>
-        <Rankings game={game} />
-      </Suspense>
-    </div>
+    <>
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <nav className="text-sm text-muted">
+            <Link href="/" className="hover:text-foreground">Overview</Link>
+            <span className="mx-2 text-subtle">/</span>
+            <span className="text-foreground">{g.name}</span>
+          </nav>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="h-9 w-1 rounded-full" style={{ background: g.accent }} />
+                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Top {g.name} servers</h1>
+              </div>
+              <p className="mt-2 text-muted">{g.title} community servers, ranked by players online.</p>
+            </div>
+            <Suspense fallback={null}>
+              <Summary game={game} />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <Suspense fallback={<ListSkeleton rows={12} />}>
+          <Rankings game={game} />
+        </Suspense>
+      </div>
+    </>
+  );
+}
+
+async function Summary({ game }: { game: GameId }) {
+  const data = await getRankings();
+  if (data.error) return null;
+  const t = data.totals[game];
+  return (
+    <dl className="flex gap-8 text-sm">
+      <div>
+        <dt className="text-muted">Players</dt>
+        <dd className="mt-0.5 text-xl font-semibold tabular-nums">{formatNumber(t.players)}</dd>
+      </div>
+      <div>
+        <dt className="text-muted">Servers</dt>
+        <dd className="mt-0.5 text-xl font-semibold tabular-nums">{formatNumber(t.servers)}</dd>
+      </div>
+      <div className="hidden sm:block">
+        <dt className="text-muted">Status</dt>
+        <dd className="mt-1.5 text-xs text-muted"><UpdatedAgo iso={data.fetchedAt} /></dd>
+      </div>
+    </dl>
   );
 }
 
 async function Rankings({ game }: { game: GameId }) {
   const data = await getRankings();
-  if (data.error) {
-    return (
-      <div className="mt-8">
-        <DataError message={data.error} />
-      </div>
-    );
-  }
-  const totals = data.totals[game];
-  return (
-    <>
-      <p className="mt-2 text-muted">
-        {formatNumber(totals.players)} players across {formatNumber(totals.servers)} servers right now.
-      </p>
-      <div className="mt-8">
-        <ServerTable servers={data.servers[game]} />
-      </div>
-    </>
-  );
+  if (data.error) return <DataError message={data.error} />;
+  return <ServerTable servers={data.servers[game]} />;
 }
