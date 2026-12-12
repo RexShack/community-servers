@@ -4,24 +4,30 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { GameId } from "../games";
 import { sql, withTimeout } from "../db";
 import { BOOST_WINDOW_DAYS, FREE_BOOSTS_PER_DAY } from "./config";
+import { AUTH_ENABLED, SUPABASE_KEY, SUPABASE_URL } from "../supabase/env";
 
 export const BOOSTS_TAG = "boosts";
 
-/** Boosts per server (ext id) in the last BOOST_WINDOW_DAYS days, for one game. */
+/**
+ * Boosts per server (ext id) in the last BOOST_WINDOW_DAYS days, for one game. Read through
+ * Supabase's REST API (the public `boost_counts` function) rather than the Postgres pool, because
+ * plain fetch is safe inside cached page renders.
+ */
 export async function getBoostCounts(game: GameId): Promise<Record<string, number>> {
   "use cache";
   cacheTag(BOOSTS_TAG);
   cacheLife({ stale: 30, revalidate: 60, expire: 600 });
-  const db = sql();
-  if (!db) return {};
+  if (!AUTH_ENABLED) return {};
   try {
-    const rows = await withTimeout(
-      db<{ ext_id: string; n: number }[]>`
-        select ext_id, sum(amount)::int as n from boosts.boost
-        where game = ${game} and created_at > now() - make_interval(days => ${BOOST_WINDOW_DAYS})
-        group by ext_id`,
-    );
-    return Object.fromEntries(rows.map((r) => [r.ext_id, Number(r.n)]));
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/boost_counts`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_game: game, p_days: BOOST_WINDOW_DAYS }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const rows = (await res.json()) as { ext_id: string; boosts: number }[];
+    return Object.fromEntries(rows.map((r) => [r.ext_id, Number(r.boosts)]));
   } catch (e) {
     cacheLife("seconds");
     console.error("getBoostCounts failed", e);

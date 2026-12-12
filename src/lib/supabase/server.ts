@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { User } from "@supabase/supabase-js";
 import { AUTH_ENABLED, SUPABASE_KEY, SUPABASE_URL } from "./env";
@@ -27,6 +28,8 @@ export async function supabaseServer() {
  * or null. Safe to use for authorization.
  */
 export async function getMember(): Promise<User | null> {
+  // Auth checks token expiry against the clock, so this can only run at request time.
+  await connection();
   const supabase = await supabaseServer();
   if (!supabase) return null;
   // Skip the network call for visitors who have never signed in.

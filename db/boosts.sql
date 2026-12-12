@@ -59,3 +59,20 @@ begin
 end
 $$;
 revoke all on function boosts.give_free(uuid, text, text, text, int, int) from public, anon, authenticated;
+
+-- Public, read-only boost totals per server (migration `boost_counts_rpc`). The site reads these
+-- through Supabase's REST API so cached page renders don't need the Postgres pool.
+create or replace function public.boost_counts(p_game text, p_days int default 30)
+returns table (ext_id text, boosts int)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select b.ext_id, sum(b.amount)::int
+  from boosts.boost b
+  where b.game = p_game and b.created_at > now() - make_interval(days => least(greatest(p_days, 1), 365))
+  group by b.ext_id
+$$;
+revoke all on function public.boost_counts(text, int) from public;
+grant execute on function public.boost_counts(text, int) to anon, authenticated;
