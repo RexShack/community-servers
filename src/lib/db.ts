@@ -30,10 +30,13 @@ export function sql(): Sql | null {
     ? postgres(url, {
         // Supabase's pooler runs in transaction mode, which doesn't support prepared statements.
         prepare: false,
-        max: 3,
+        // Supavisor (transaction mode) can hand pipelined queries on one client connection to
+        // different backends, and replies then never arrive. One query per connection at a time.
+        max_pipeline: 1,
+        max: 5,
         idle_timeout: 20,
         connect_timeout: 5,
-        connection: { TimeZone: "UTC", application_name: "community-servers", statement_timeout: 15_000 },
+        connection: { TimeZone: "UTC", application_name: "community-servers" },
       })
     : null;
   return client;
