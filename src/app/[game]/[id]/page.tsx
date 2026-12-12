@@ -141,9 +141,9 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
         <section className="overflow-hidden rounded-xl border border-border bg-surface md:col-span-2">
           <header className="flex items-center justify-between border-b border-border px-5 py-3.5">
             <h2 className="text-sm font-semibold">Players online</h2>
-            <span className="font-mono text-xs text-muted">{formatNumber(server.playerList?.length || server.players)}</span>
+            <span className="font-mono text-xs text-muted">{formatNumber(server.players)}{server.maxPlayers ? ` / ${formatNumber(server.maxPlayers)}` : ""}</span>
           </header>
-          {server.playerList && server.playerList.length > 0 ? (
+          {server.playerList.length > 0 ? (
             <ul className="grid max-h-[28rem] grid-cols-1 overflow-y-auto text-sm sm:grid-cols-2">
               {server.playerList.slice(0, 300).map((p, i) => (
                 <li key={`${p.name}-${i}`} className="flex justify-between gap-2 border-b border-border/60 px-5 py-2">
@@ -153,9 +153,20 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
               ))}
             </ul>
           ) : (
-            <p className="px-5 py-10 text-center text-sm text-muted">
-              {server.playerList ? "This server doesn\u2019t share its player list." : `${game.source.name} doesn\u2019t publish player names for ${game.name} servers.`}
-            </p>
+            <div className="px-5 py-8">
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl font-semibold tabular-nums tracking-tight">{formatNumber(server.players)}</span>
+                <span className="text-muted">
+                  {server.maxPlayers ? `of ${formatNumber(server.maxPlayers)} slots in use` : "players online"}
+                </span>
+              </div>
+              {fill !== null && (
+                <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-surface-3">
+                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, fill)}%`, background: game.accent }} />
+                </div>
+              )}
+              <p className="mt-4 text-sm text-muted">{server.playerListNote ?? "No player names to show."}</p>
+            </div>
           )}
         </section>
 
