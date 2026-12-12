@@ -5,6 +5,7 @@ import { langName, langOf } from "@/lib/format";
 import { ServerIcon } from "./server-icon";
 import { PlayerBar } from "./player-bar";
 import { RankBadge } from "./rank-badge";
+import { BoostIcon } from "./boost-button";
 
 export const ROW_GRID =
   "grid grid-cols-[2.25rem_minmax(0,1fr)_7rem] sm:grid-cols-[2.75rem_minmax(0,1fr)_9rem] md:grid-cols-[2.75rem_minmax(0,1fr)_7rem_9rem] lg:grid-cols-[2.75rem_minmax(0,1fr)_13rem_7rem_9.5rem] items-center gap-x-3 sm:gap-x-4";
@@ -37,8 +38,17 @@ export function ServerRow({ server }: { server: ServerSummary }) {
         <span className="flex min-w-0 items-center gap-3">
           <ServerIcon src={server.icon} name={server.name} size={40} />
           <span className="min-w-0">
-            <span className="block truncate text-sm font-medium text-foreground group-hover:text-white">
-              {server.name}
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-sm font-medium text-foreground group-hover:text-white">{server.name}</span>
+              {server.boosts > 0 && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-0.5 rounded bg-accent/15 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-accent"
+                  title={`${server.boosts} member ${server.boosts === 1 ? "boost" : "boosts"} in the last 30 days`}
+                >
+                  <BoostIcon className="h-3 w-3" />
+                  {server.boosts}
+                </span>
+              )}
             </span>
             <span className="mt-0.5 block truncate text-[13px] text-muted">
               {server.description || server.gametype || "Community server"}

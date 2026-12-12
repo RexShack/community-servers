@@ -15,6 +15,7 @@ export type ServerSummary = {
   /** BCP 47 locale such as "en-GB", or "" when the source has none. */
   locale: string;
   icon: string | null;
+  /** Member boosts in the last BOOST_WINDOW_DAYS days (0 until merged in by withBoosts). */
   boosts: number;
   game: GameId;
   /**

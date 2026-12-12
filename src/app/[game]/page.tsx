@@ -11,6 +11,7 @@ import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
 import { GameInsights } from "@/components/game-insights";
 import { getRanksDayAgo } from "@/lib/stats/queries";
+import { withBoosts } from "@/lib/boosts/queries";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, pageMetadata } from "@/lib/site";
 
@@ -128,9 +129,11 @@ async function Rankings({ game }: { game: GameId }) {
   const [data, before] = await Promise.all([getRanking(game), getRanksDayAgo(game)]);
   if (data.error) return <DataError source={GAMES[game].source.name} message={data.error} />;
   // Movement since yesterday, when there's a day of history to compare with.
-  const servers = before
+  const ranked = before
     ? data.servers.map((s) => ({ ...s, rankChange: before[s.id] ? before[s.id] - s.rank : null }))
     : data.servers;
+  // Member boosts, for the "Most boosted" sort and the badge on each row.
+  const servers = await withBoosts(game, ranked);
   const list = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -147,7 +150,7 @@ async function Rankings({ game }: { game: GameId }) {
   return (
     <>
       <JsonLd data={list} />
-      <ServerTable servers={servers} boosts={GAMES[game].boosts} />
+      <ServerTable servers={servers} />
     </>
   );
 }

@@ -14,8 +14,6 @@ export type GameMeta = {
   accent: string;
   /** Where the live data comes from, shown in the UI. */
   source: { name: string; url: string };
-  /** Whether servers have a "boosts" score (Cfx.re upvote power) worth sorting by. */
-  boosts: boolean;
 };
 
 export const GAMES: Record<GameId, GameMeta> = {
@@ -25,7 +23,6 @@ export const GAMES: Record<GameId, GameMeta> = {
     title: "Red Dead Redemption 2",
     accent: "#c2410c",
     source: { name: "Cfx.re", url: "https://cfx.re/" },
-    boosts: true,
   },
   fivem: {
     id: "fivem",
@@ -33,7 +30,6 @@ export const GAMES: Record<GameId, GameMeta> = {
     title: "Grand Theft Auto V",
     accent: "#f59e0b",
     source: { name: "Cfx.re", url: "https://cfx.re/" },
-    boosts: true,
   },
   dayz: {
     id: "dayz",
@@ -41,7 +37,6 @@ export const GAMES: Record<GameId, GameMeta> = {
     title: "DayZ",
     accent: "#65a30d",
     source: { name: "DZSA Launcher", url: "https://dayzsalauncher.com/" },
-    boosts: false,
   },
   "7dtd": {
     id: "7dtd",
@@ -49,7 +44,6 @@ export const GAMES: Record<GameId, GameMeta> = {
     title: "7 Days to Die",
     accent: "#dc2626",
     source: { name: "Steam", url: "https://store.steampowered.com/app/251570/" },
-    boosts: false,
   },
 };
 
