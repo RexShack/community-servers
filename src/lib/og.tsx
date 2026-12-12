@@ -1,5 +1,7 @@
 // Shared layout for the generated Open Graph / Twitter card images (1200×630).
 /* eslint-disable @next/next/no-img-element */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -7,6 +9,7 @@ export const OG_CONTENT_TYPE = "image/png";
 
 const BG = "#0b0c0e";
 const SITE_ACCENT = "#e8833a";
+const LOGO = `data:image/png;base64,${readFileSync(join(process.cwd(), "src/assets/logo-og.png")).toString("base64")}`;
 
 type Stat = { label: string; value: string };
 
@@ -47,23 +50,7 @@ export function ogImage({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 14,
-              background: SITE_ACCENT,
-              display: "flex",
-              alignItems: "flex-end",
-              justifyContent: "center",
-              gap: 6,
-              paddingBottom: 12,
-            }}
-          >
-            <div style={{ width: 9, height: 15, borderRadius: 2, background: BG }} />
-            <div style={{ width: 9, height: 32, borderRadius: 2, background: BG }} />
-            <div style={{ width: 9, height: 23, borderRadius: 2, background: BG }} />
-          </div>
+          <img src={LOGO} width={64} height={64} alt="" />
           <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }}>Server Ranks</div>
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10, fontSize: 24, color: "#a1a1aa" }}>
             <div style={{ width: 12, height: 12, borderRadius: 6, background: accent }} />

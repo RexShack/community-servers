@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
             <div className="flex items-center gap-8">
               <Link href="/" className="flex items-center gap-2.5">
-                <Logo className="h-7 w-7" />
+                <Logo className="h-8 w-8" />
                 <span className="text-[15px] font-semibold tracking-tight">Server Ranks</span>
               </Link>
               <div className="hidden sm:block">
