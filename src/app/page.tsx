@@ -45,7 +45,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 md:grid-cols-2">
         {GAME_IDS.map((id) => (
           <Suspense key={id} fallback={<ListSkeleton />}>
             <TopList game={id} />
@@ -72,7 +72,7 @@ function StatCard({ label, value, hint }: { label: string; value: string; hint?:
 
 function StatsGrid({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-5">
+    <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
       {children}
     </div>
   );

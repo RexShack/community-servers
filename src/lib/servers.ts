@@ -4,6 +4,7 @@ import type { GameRanking, ServerDetail } from "./types";
 import type { GameProvider, Snapshot } from "./providers/types";
 import { cfxProvider } from "./providers/cfx";
 import { dayzProvider } from "./providers/dayz";
+import { sdtdProvider } from "./providers/7dtd";
 
 export type { GameRanking, ServerDetail, ServerSummary } from "./types";
 export { TOP_N } from "./providers/types";
@@ -12,6 +13,7 @@ const PROVIDERS: Record<GameId, GameProvider> = {
   redm: cfxProvider,
   fivem: cfxProvider,
   dayz: dayzProvider,
+  "7dtd": sdtdProvider,
 };
 
 /** Live ranking for one game. Never throws: check `error`. */

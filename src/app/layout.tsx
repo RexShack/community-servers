@@ -12,11 +12,11 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: {
-    default: "Server Ranks: top RedM, FiveM and DayZ community servers",
+    default: "Server Ranks: top RedM, FiveM, DayZ and 7 Days to Die community servers",
     template: "%s · Server Ranks",
   },
   description:
-    "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V) and DayZ, ordered by players online.",
+    "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V), DayZ and 7 Days to Die, ordered by players online.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
