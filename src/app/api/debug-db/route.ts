@@ -16,6 +16,18 @@ export async function GET() {
   } catch (e) {
     out.direct = { err: String(e), ms: Date.now() - t };
   }
+  for (const [k, q] of [
+    ["show", () => db!`select current_user, current_setting('statement_timeout') st`],
+    ["tx", () => db!.begin((tx) => tx`select count(*) from stats.server`)],
+    ["simple", () => db!`select 1 as one`],
+  ] as const) {
+    t = Date.now();
+    try {
+      out[k] = { ok: await q(), ms: Date.now() - t };
+    } catch (e) {
+      out[k] = { err: String(e), ms: Date.now() - t };
+    }
+  }
   t = Date.now();
   const s = await getServerStats("redm", "ae5mpk");
   out.cached = { ok: !!s, ms: Date.now() - t };
