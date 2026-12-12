@@ -21,7 +21,7 @@ export async function GET() {
     ["show", () => db!`select current_user, current_setting('statement_timeout') st`],
     ["tx", () => db!.begin((tx) => tx`select count(*) from stats.server`)],
     ["simple", () => db!`select 1 as one`],
-    ["six", async () => {
+    ["six", () => Promise.race([new Promise((_, j) => setTimeout(() => j(new Error("8s")), 8000)), (async () => {
       const id = 1;
       const r = await Promise.all([
         db!`select taken_at as t, players as v from stats.sample where server_id = ${id} and taken_at > now() - interval '24 hours' order by taken_at`,
@@ -32,7 +32,7 @@ export async function GET() {
         db!`select extract(hour from hour)::int as h, avg(avg_players) as v from stats.hourly where server_id = ${id} group by 1`,
       ]);
       return r.map((x) => x.length);
-    }],
+    })()])],
     ["cachedFresh", () => Promise.race([cachedFresh(Date.now()), new Promise((_, j) => setTimeout(() => j(new Error("8s")), 8000))])],
     ["cachedShared", () => Promise.race([cachedShared(Date.now()), new Promise((_, j) => setTimeout(() => j(new Error("8s")), 8000))])],
   ] as const) {
