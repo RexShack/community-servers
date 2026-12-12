@@ -4,7 +4,7 @@
 import { cacheLife } from "next/cache";
 import { cleanText, formatNumber } from "../format";
 import { emptyRanking, rankServers, type GameRanking, type ServerDetail, type ServerSummary } from "../types";
-import { TOP_N, type GameProvider } from "./types";
+import { TOP_N, type GameProvider, type OnlineMap, type Snapshot } from "./types";
 
 const LIST_URL = "https://dayzsalauncher.com/api/v1/launcher/servers/dayz";
 const QUERY_URL = "https://dayzsalauncher.com/api/v1/query/";
@@ -100,36 +100,43 @@ function toSummary(s: DzsaServer): Omit<ServerSummary, "rank"> {
   };
 }
 
+async function fetchList(): Promise<DzsaServer[]> {
+  const res = await fetch(LIST_URL, { headers: HEADERS, cache: "no-store" });
+  if (!res.ok) throw new Error(`DZSA Launcher → HTTP ${res.status}`);
+  const json = (await res.json()) as { status?: number; result?: DzsaServer[] };
+  if (!Array.isArray(json.result)) throw new Error("DZSA Launcher returned no servers");
+  return json.result;
+}
+
+function parseList(list: DzsaServer[]): Snapshot {
+  const ranking = emptyRanking("dayz", null);
+  const online: OnlineMap = new Map();
+  const players: Omit<ServerSummary, "rank">[] = [];
+  for (const s of list) {
+    if (!isValid(s)) continue;
+    // The list sometimes repeats a server.
+    const id = idOf(s);
+    if (online.has(id)) continue;
+    online.set(id, { players: s.players ?? 0, maxPlayers: Math.max(0, s.maxPlayers ?? 0) });
+    ranking.totals.servers += 1;
+    ranking.totals.players += s.players ?? 0;
+    if ((s.players ?? 0) > 0) players.push(toSummary(s));
+  }
+  ranking.servers = rankServers(players, TOP_N);
+  return { ranking, online };
+}
+
 async function getDayzRanking(): Promise<GameRanking> {
   "use cache";
   let list: DzsaServer[];
   try {
-    const res = await fetch(LIST_URL, { headers: HEADERS, cache: "no-store" });
-    if (!res.ok) throw new Error(`DZSA Launcher → HTTP ${res.status}`);
-    const json = (await res.json()) as { status?: number; result?: DzsaServer[] };
-    if (!Array.isArray(json.result)) throw new Error("DZSA Launcher returned no servers");
-    list = json.result;
+    list = await fetchList();
   } catch (e) {
     cacheLife("seconds");
     return emptyRanking("dayz", e instanceof Error ? e.message : String(e));
   }
   cacheLife({ stale: 60, revalidate: 180, expire: 3600 });
-
-  const result = emptyRanking("dayz", null);
-  const seen = new Set<string>();
-  const online: Omit<ServerSummary, "rank">[] = [];
-  for (const s of list) {
-    if (!isValid(s)) continue;
-    // The list sometimes repeats a server.
-    const id = idOf(s);
-    if (seen.has(id)) continue;
-    seen.add(id);
-    result.totals.servers += 1;
-    result.totals.players += s.players ?? 0;
-    if ((s.players ?? 0) > 0) online.push(toSummary(s));
-  }
-  result.servers = rankServers(online, TOP_N);
-  return result;
+  return parseList(list).ranking;
 }
 
 async function getDayzServer(id: string): Promise<ServerDetail | null> {
@@ -196,4 +203,11 @@ async function getDayzServer(id: string): Promise<ServerDetail | null> {
 export const dayzProvider: GameProvider = {
   getRanking: () => getDayzRanking(),
   getServer: (_game, id) => getDayzServer(id),
+  async getSnapshot() {
+    try {
+      return parseList(await fetchList());
+    } catch (e) {
+      return { ranking: emptyRanking("dayz", e instanceof Error ? e.message : String(e)), online: new Map() };
+    }
+  },
 };

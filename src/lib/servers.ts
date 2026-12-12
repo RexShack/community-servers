@@ -1,7 +1,7 @@
 // Which provider serves which game. Add a line here when you add a game to src/lib/games.ts.
 import { GAME_IDS, type GameId } from "./games";
 import type { GameRanking, ServerDetail } from "./types";
-import type { GameProvider } from "./providers/types";
+import type { GameProvider, Snapshot } from "./providers/types";
 import { cfxProvider } from "./providers/cfx";
 import { dayzProvider } from "./providers/dayz";
 
@@ -27,4 +27,9 @@ export async function getAllRankings(): Promise<Record<GameId, GameRanking>> {
 
 export function getServer(game: GameId, id: string): Promise<ServerDetail | null> {
   return PROVIDERS[game].getServer(game, id);
+}
+
+/** Uncached ranking plus every online server, for the stats collector. */
+export function getSnapshot(game: GameId): Promise<Snapshot> {
+  return PROVIDERS[game].getSnapshot(game);
 }

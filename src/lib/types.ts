@@ -17,6 +17,11 @@ export type ServerSummary = {
   icon: string | null;
   boosts: number;
   game: GameId;
+  /**
+   * Places gained (positive) or lost since about 24 hours ago, from the stats history. null = it
+   * wasn't ranked then (new entry); undefined = no history to compare with.
+   */
+  rankChange?: number | null;
 };
 
 export type GameRanking = {

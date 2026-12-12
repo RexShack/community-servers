@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getRanking } from "@/lib/servers";
 import { GAMES, GAME_IDS, isGameId, type GameId } from "@/lib/games";
@@ -8,6 +9,8 @@ import { formatNumber } from "@/lib/format";
 import { ServerTable } from "@/components/server-table";
 import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
+import { GameInsights } from "@/components/game-insights";
+import { getRanksDayAgo } from "@/lib/stats/queries";
 
 export function generateStaticParams() {
   return GAME_IDS.map((game) => ({ game }));
@@ -57,6 +60,9 @@ export default async function GamePage({ params }: PageProps<"/[game]">) {
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <Suspense fallback={null}>
+          <GameInsights game={game} />
+        </Suspense>
         <Suspense fallback={<ListSkeleton rows={12} />}>
           <Rankings game={game} />
         </Suspense>
@@ -88,7 +94,13 @@ async function Summary({ game }: { game: GameId }) {
 }
 
 async function Rankings({ game }: { game: GameId }) {
-  const data = await getRanking(game);
+  // Rank movement needs the database, which is only read per request, never at build time.
+  await connection();
+  const [data, before] = await Promise.all([getRanking(game), getRanksDayAgo(game)]);
   if (data.error) return <DataError source={GAMES[game].source.name} message={data.error} />;
-  return <ServerTable servers={data.servers} boosts={GAMES[game].boosts} />;
+  // Movement since yesterday, when there's a day of history to compare with.
+  const servers = before
+    ? data.servers.map((s) => ({ ...s, rankChange: before[s.id] ? before[s.id] - s.rank : null }))
+    : data.servers;
+  return <ServerTable servers={servers} boosts={GAMES[game].boosts} />;
 }

@@ -8,6 +8,7 @@ import { GAMES, isGameId } from "@/lib/games";
 import { formatNumber, langName, langOf } from "@/lib/format";
 import { ServerIcon } from "@/components/server-icon";
 import { CopyButton } from "@/components/copy-button";
+import { ServerHistory } from "@/components/server-history";
 
 export async function generateMetadata({ params }: PageProps<"/[game]/[id]">): Promise<Metadata> {
   const { game, id } = await params;
@@ -131,6 +132,10 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
           <Stat label="Map" value={server.mapname || "—"} />
         )}
       </div>
+
+      <Suspense fallback={<div className="mt-6 h-80 animate-pulse rounded-xl border border-border bg-surface" />}>
+        <ServerHistory game={server.game} id={server.id} rank={rank} />
+      </Suspense>
 
       <div className="mt-6 grid gap-6 md:grid-cols-3">
         <section className="overflow-hidden rounded-xl border border-border bg-surface md:col-span-2">

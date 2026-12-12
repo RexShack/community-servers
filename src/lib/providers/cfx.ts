@@ -5,7 +5,7 @@ import { decodeStream, type RawServer } from "./cfx-proto";
 import { GAMES, type GameId } from "../games";
 import { cleanText, formatNumber } from "../format";
 import { discordUrl, emptyRanking, rankServers, type GameRanking, type ServerDetail, type ServerSummary } from "../types";
-import { TOP_N, type GameProvider } from "./types";
+import { TOP_N, type GameProvider, type OnlineMap, type Snapshot } from "./types";
 
 type CfxGame = Extract<GameId, "redm" | "fivem">;
 
@@ -94,6 +94,28 @@ async function fetchStream(): Promise<Uint8Array> {
   throw lastErr instanceof Error ? lastErr : new Error("Server list unavailable");
 }
 
+type CfxParsed = { rankings: Record<CfxGame, GameRanking>; online: Record<CfxGame, OnlineMap> };
+
+function parseList(buf: Uint8Array): CfxParsed {
+  const rankings = { redm: emptyRanking("redm", null), fivem: emptyRanking("fivem", null) };
+  const online: Record<CfxGame, OnlineMap> = { redm: new Map(), fivem: new Map() };
+  const buckets: Record<CfxGame, Omit<ServerSummary, "rank">[]> = { redm: [], fivem: [] };
+  for (const raw of decodeStream(buf)) {
+    if (!raw.id) continue;
+    const game = gameOf(raw.vars);
+    // Hide servers that report impossible numbers.
+    if (raw.clients < 0 || (raw.maxClients > 0 && raw.clients > raw.maxClients + 64)) continue;
+    rankings[game].totals.servers += 1;
+    rankings[game].totals.players += Math.max(0, raw.clients);
+    online[game].set(raw.id, { players: Math.max(0, raw.clients), maxPlayers: Math.max(0, raw.maxClients) });
+    if (raw.clients > 0) buckets[game].push(toSummary(raw, game));
+  }
+  for (const game of Object.keys(buckets) as CfxGame[]) {
+    rankings[game].servers = rankServers(buckets[game], TOP_N);
+  }
+  return { rankings, online };
+}
+
 /** Both Cfx.re games from one fetch, refreshed every few minutes. */
 async function getCfxRankings(): Promise<Record<CfxGame, GameRanking>> {
   "use cache";
@@ -107,22 +129,20 @@ async function getCfxRankings(): Promise<Record<CfxGame, GameRanking>> {
     return { redm: emptyRanking("redm", msg), fivem: emptyRanking("fivem", msg) };
   }
   cacheLife({ stale: 60, revalidate: 180, expire: 3600 });
+  return parseList(buf).rankings;
+}
 
-  const result = { redm: emptyRanking("redm", null), fivem: emptyRanking("fivem", null) };
-  const buckets: Record<CfxGame, Omit<ServerSummary, "rank">[]> = { redm: [], fivem: [] };
-  for (const raw of decodeStream(buf)) {
-    if (!raw.id) continue;
-    const game = gameOf(raw.vars);
-    // Hide servers that report impossible numbers.
-    if (raw.clients < 0 || (raw.maxClients > 0 && raw.clients > raw.maxClients + 64)) continue;
-    result[game].totals.servers += 1;
-    result[game].totals.players += Math.max(0, raw.clients);
-    if (raw.clients > 0) buckets[game].push(toSummary(raw, game));
+// The collector asks for RedM and FiveM one after the other; share one download between them.
+let fresh: { at: number; data: Promise<CfxParsed> } | null = null;
+function getFreshList(): Promise<CfxParsed> {
+  if (!fresh || Date.now() - fresh.at > 60_000) {
+    const data = fetchStream().then(parseList);
+    fresh = { at: Date.now(), data };
+    data.catch(() => {
+      if (fresh?.data === data) fresh = null;
+    });
   }
-  for (const game of Object.keys(buckets) as CfxGame[]) {
-    result[game].servers = rankServers(buckets[game], TOP_N);
-  }
-  return result;
+  return fresh.data;
 }
 
 type SingleResponse = {
@@ -227,5 +247,14 @@ export const cfxProvider: GameProvider = {
   async getServer(game, id) {
     const server = await getCfxServer(id);
     return server && server.game === game ? server : null;
+  },
+  async getSnapshot(game): Promise<Snapshot> {
+    if (!isCfxGame(game)) return { ranking: emptyRanking(game, "Not a Cfx.re game"), online: new Map() };
+    try {
+      const list = await getFreshList();
+      return { ranking: list.rankings[game], online: list.online[game] };
+    } catch (e) {
+      return { ranking: emptyRanking(game, e instanceof Error ? e.message : String(e)), online: new Map() };
+    }
   },
 };
