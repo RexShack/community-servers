@@ -9,6 +9,7 @@ import { formatNumber, langName, langOf } from "@/lib/format";
 import { ServerIcon } from "@/components/server-icon";
 import { CopyButton } from "@/components/copy-button";
 import { ServerHistory } from "@/components/server-history";
+import { BoostPanel, BoostPanelFallback } from "@/components/boost-panel";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, clip, pageMetadata } from "@/lib/site";
 
@@ -164,6 +165,12 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
         ) : (
           <Stat label="Map" value={server.mapname || "—"} />
         )}
+      </div>
+
+      <div className="mt-6">
+        <Suspense fallback={<BoostPanelFallback />}>
+          <BoostPanel game={server.game} id={server.id} />
+        </Suspense>
       </div>
 
       <Suspense fallback={<div className="mt-6 h-80 animate-pulse rounded-xl border border-border bg-surface" />}>

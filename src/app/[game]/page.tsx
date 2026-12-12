@@ -11,6 +11,7 @@ import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
 import { GameInsights } from "@/components/game-insights";
 import { getRanksDayAgo } from "@/lib/stats/queries";
+import { getBoostCounts } from "@/lib/boosts/queries";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, pageMetadata } from "@/lib/site";
 
@@ -125,12 +126,14 @@ async function Summary({ game }: { game: GameId }) {
 async function Rankings({ game }: { game: GameId }) {
   // Rank movement needs the database, which is only read per request, never at build time.
   await connection();
-  const [data, before] = await Promise.all([getRanking(game), getRanksDayAgo(game)]);
+  const [data, before, boosts] = await Promise.all([getRanking(game), getRanksDayAgo(game), getBoostCounts(game)]);
   if (data.error) return <DataError source={GAMES[game].source.name} message={data.error} />;
   // Movement since yesterday, when there's a day of history to compare with.
-  const servers = before
+  const ranked = before
     ? data.servers.map((s) => ({ ...s, rankChange: before[s.id] ? before[s.id] - s.rank : null }))
     : data.servers;
+  // Member boosts, for the "Most boosted" sort and the badge on each row.
+  const servers = ranked.map((s) => ({ ...s, boosts: boosts[s.id] ?? 0 }));
   const list = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -147,7 +150,7 @@ async function Rankings({ game }: { game: GameId }) {
   return (
     <>
       <JsonLd data={list} />
-      <ServerTable servers={servers} boosts={GAMES[game].boosts} />
+      <ServerTable servers={servers} />
     </>
   );
 }

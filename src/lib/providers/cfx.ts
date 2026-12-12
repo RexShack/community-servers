@@ -75,7 +75,7 @@ function toSummary(s: RawServer, game: CfxGame): Omit<ServerSummary, "rank"> {
     tags: parseTags(s.vars.tags),
     locale: s.vars.locale && s.vars.locale !== "root-AQ" ? s.vars.locale : "",
     icon: iconUrl(s.id, s.vars, s.iconVersion),
-    boosts: Math.max(0, s.upvotePower),
+    boosts: 0,
     game,
   };
 }
@@ -246,7 +246,7 @@ export async function getCfxServer(id: string): Promise<ServerDetail | null> {
       : null,
     ...playerListOf(d.players ?? []),
     details,
-    highlight: { label: "Boosts", value: formatNumber(summary.boosts), hint: "Cfx.re upvote power" },
+    highlight: null,
     addons: resources.length ? { label: "Resources", items: resources.map((name) => ({ name })) } : null,
     connect: { label: `Connect in ${GAMES[game].name}`, href: `${CFX[game].protocol}://connect/cfx.re/join/${id}` },
     address: { text: `cfx.re/join/${id}`, href: `https://cfx.re/join/${id}` },

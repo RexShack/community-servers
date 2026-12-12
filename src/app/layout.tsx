@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Logo } from "@/components/logo";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
+import { UserMenu, UserMenuFallback } from "@/components/user-menu";
 import { GAMES, GAME_IDS, SOURCES } from "@/lib/games";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -49,9 +50,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </Suspense>
               </div>
             </div>
-            <Link href="/api/servers" prefetch={false} className="hidden text-sm text-muted hover:text-foreground md:block">
-              JSON API
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link href="/api/servers" prefetch={false} className="hidden text-sm text-muted hover:text-foreground md:block">
+                JSON API
+              </Link>
+              <Suspense fallback={<UserMenuFallback />}>
+                <UserMenu />
+              </Suspense>
+            </div>
           </nav>
           <div className="border-t border-border px-4 py-1.5 sm:hidden">
             <Suspense fallback={<SiteNavFallback />}>

@@ -11,10 +11,10 @@ const PAGE = 50;
 const SORTS: [Sort, string][] = [
   ["players", "Most players"],
   ["fill", "Fullest"],
-  ["boosts", "Boosted"],
+  ["boosts", "Most boosted"],
 ];
 
-export function ServerTable({ servers, boosts = true }: { servers: ServerSummary[]; boosts?: boolean }) {
+export function ServerTable({ servers }: { servers: ServerSummary[] }) {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const [lang, setLang] = useState("");
@@ -105,7 +105,7 @@ export function ServerTable({ servers, boosts = true }: { servers: ServerSummary
             </select>
           )}
           <div className="flex h-10 shrink-0 items-center gap-0.5 rounded-lg border border-border bg-surface p-1 text-sm [&>button]:flex-1 sm:[&>button]:flex-none">
-            {SORTS.filter(([value]) => boosts || value !== "boosts").map(([value, label]) => (
+            {SORTS.map(([value, label]) => (
               <button
                 key={value}
                 onClick={() => setSort(value)}
@@ -150,7 +150,7 @@ export function ServerTable({ servers, boosts = true }: { servers: ServerSummary
                 <span className="text-foreground">{filtered.length}</span> of {servers.length} servers
               </>
             ) : (
-              <>Top <span className="text-foreground">{servers.length}</span> servers by players online</>
+              <>Top <span className="text-foreground">{servers.length}</span> servers by {sort === "boosts" ? "member boosts" : sort === "fill" ? "how full they are" : "players online"}</>
             )}
           </span>
           {hasFilters && (
