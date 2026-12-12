@@ -3,7 +3,7 @@
 //   2. write a provider in src/lib/providers/ (see types.ts) and register it in src/lib/servers.ts.
 // Pages, navigation, the API and the home page all read from this list.
 
-export type GameId = "redm" | "fivem" | "dayz";
+export type GameId = "redm" | "fivem" | "dayz" | "7dtd";
 
 export type GameMeta = {
   id: GameId;
@@ -43,10 +43,18 @@ export const GAMES: Record<GameId, GameMeta> = {
     source: { name: "DZSA Launcher", url: "https://dayzsalauncher.com/" },
     boosts: false,
   },
+  "7dtd": {
+    id: "7dtd",
+    name: "7 Days to Die",
+    title: "7 Days to Die",
+    accent: "#dc2626",
+    source: { name: "Steam", url: "https://store.steampowered.com/app/251570/" },
+    boosts: false,
+  },
 };
 
 /** Display order across the site. */
-export const GAME_IDS: GameId[] = ["redm", "fivem", "dayz"];
+export const GAME_IDS: GameId[] = ["redm", "fivem", "dayz", "7dtd"];
 
 export function isGameId(v: string): v is GameId {
   return Object.hasOwn(GAMES, v);
