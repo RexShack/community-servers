@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { getServerStats } from "@/lib/stats/queries";
 import { GAMES, type GameId } from "@/lib/games";
 import { formatNumber } from "@/lib/format";
@@ -9,6 +10,8 @@ const HOUR = 3_600_000;
 
 /** History, peaks, uptime and rank trend for one server, from the 15-minute snapshots. */
 export async function ServerHistory({ game, id, rank }: { game: GameId; id: string; rank: number | undefined }) {
+  // History is read per request, never while prerendering at build time.
+  await connection();
   const stats = await getServerStats(game, id);
   const g = GAMES[game];
 

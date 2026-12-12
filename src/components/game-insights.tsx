@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { getRanking } from "@/lib/servers";
 import { getGameHistory, getTrending } from "@/lib/stats/queries";
 import { GAMES, type GameId } from "@/lib/games";
@@ -8,6 +9,8 @@ import { ServerIcon } from "./server-icon";
 
 /** Players-over-time for the whole game, and the servers growing fastest. Hidden without history. */
 export async function GameInsights({ game }: { game: GameId }) {
+  // History is read per request, never while prerendering at build time.
+  await connection();
   const [history, trending, ranking] = await Promise.all([getGameHistory(game), getTrending(game), getRanking(game)]);
   const g = GAMES[game];
   const byId = new Map(ranking.servers.map((s) => [s.id, s]));

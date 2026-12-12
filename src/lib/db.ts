@@ -32,9 +32,20 @@ export function sql(): Sql | null {
         prepare: false,
         max: 3,
         idle_timeout: 20,
-        connect_timeout: 10,
-        connection: { TimeZone: "UTC", application_name: "community-servers" },
+        connect_timeout: 5,
+        connection: { TimeZone: "UTC", application_name: "community-servers", statement_timeout: 15_000 },
       })
     : null;
   return client;
+}
+
+/** Rejects if `p` takes longer than `ms`, so a slow database can never hold up a page. */
+export function withTimeout<T>(p: Promise<T>, ms = 6000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  return Promise.race([
+    p,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`Database query timed out after ${ms} ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
 }

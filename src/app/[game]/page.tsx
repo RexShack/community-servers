@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getRanking } from "@/lib/servers";
 import { GAMES, GAME_IDS, isGameId, type GameId } from "@/lib/games";
@@ -93,6 +94,8 @@ async function Summary({ game }: { game: GameId }) {
 }
 
 async function Rankings({ game }: { game: GameId }) {
+  // Rank movement needs the database, which is only read per request, never at build time.
+  await connection();
   const [data, before] = await Promise.all([getRanking(game), getRanksDayAgo(game)]);
   if (data.error) return <DataError source={GAMES[game].source.name} message={data.error} />;
   // Movement since yesterday, when there's a day of history to compare with.
