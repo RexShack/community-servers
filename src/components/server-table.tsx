@@ -14,7 +14,7 @@ const SORTS: [Sort, string][] = [
   ["boosts", "Boosted"],
 ];
 
-export function ServerTable({ servers }: { servers: ServerSummary[] }) {
+export function ServerTable({ servers, boosts = true }: { servers: ServerSummary[]; boosts?: boolean }) {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const [lang, setLang] = useState("");
@@ -49,7 +49,8 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
           s.name.toLowerCase().includes(q) ||
           s.description.toLowerCase().includes(q) ||
           s.tags.some((t) => t.includes(q)) ||
-          s.gametype.toLowerCase().includes(q),
+          s.gametype.toLowerCase().includes(q) ||
+          s.mapname.toLowerCase().includes(q),
       );
     }
     if (tag) list = list.filter((s) => s.tags.includes(tag));
@@ -80,7 +81,7 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
               setQuery(e.target.value);
               reset();
             }}
-            placeholder="Search by name, tag or game mode"
+            placeholder="Search by name, tag, map or game mode"
             className="h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm outline-none transition placeholder:text-subtle focus:border-border-strong focus:ring-2 focus:ring-accent/25"
           />
         </div>
@@ -104,7 +105,7 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
             </select>
           )}
           <div className="flex h-10 shrink-0 items-center gap-0.5 rounded-lg border border-border bg-surface p-1 text-sm [&>button]:flex-1 sm:[&>button]:flex-none">
-            {SORTS.map(([value, label]) => (
+            {SORTS.filter(([value]) => boosts || value !== "boosts").map(([value, label]) => (
               <button
                 key={value}
                 onClick={() => setSort(value)}

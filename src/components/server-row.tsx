@@ -27,7 +27,7 @@ export function ServerRow({ server }: { server: ServerSummary }) {
   return (
     <li className="border-b border-border last:border-b-0">
       <Link
-        href={`/server/${server.id}`}
+        href={`/${server.game}/${server.id}`}
         className={`${ROW_GRID} group px-4 py-3 transition-colors hover:bg-surface-2`}
       >
         <span className="flex justify-center">
@@ -62,7 +62,7 @@ export function MiniServerRow({ server }: { server: ServerSummary }) {
   const game = GAMES[server.game];
   return (
     <li className="border-b border-border last:border-b-0">
-      <Link href={`/server/${server.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2">
+      <Link href={`/${server.game}/${server.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2">
         <span className="w-8 shrink-0 text-center">
           <RankBadge rank={server.rank} />
         </span>
