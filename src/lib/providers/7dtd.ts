@@ -12,8 +12,8 @@ import { TOP_N, type GameProvider, type OnlineMap, type Snapshot } from "./types
 
 const APP_ID = 251570;
 const LIST_URL = "https://api.steampowered.com/IGameServersService/GetServerList/v1/";
-/** Steam caps a single response; 7 Days to Die has a few thousand servers, well under this. */
-const LIMIT = 20000;
+/** 7 Days to Die has a few thousand servers, well under this. */
+const LIMIT = 10000;
 
 type SteamServer = {
   addr?: string;
@@ -126,16 +126,28 @@ function toSummary(s: SteamServer): Omit<ServerSummary, "rank"> {
   };
 }
 
-async function fetchList(filterExtra = "", limit = LIMIT): Promise<SteamServer[]> {
+async function query(filter: string, limit: number): Promise<SteamServer[]> {
   const key = process.env.STEAM_API_KEY;
   if (!key) throw new Error("No Steam Web API key (STEAM_API_KEY is not set)");
-  const filter = `\\appid\\${APP_ID}\\dedicated\\1\\password\\0${filterExtra}`;
   const url = `${LIST_URL}?${new URLSearchParams({ key, filter, limit: String(limit) })}`;
   const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
   // Never echo the URL: it holds the key.
   if (!res.ok) throw new Error(`Steam server list → HTTP ${res.status}`);
   const json = (await res.json()) as { response?: { servers?: SteamServer[] } };
   return json.response?.servers ?? [];
+}
+
+/**
+ * Asks for dedicated, password-free servers. If Steam ignores those filters and returns nothing,
+ * falls back to the plain app filter (passworded servers can't be told apart then).
+ */
+async function fetchList(filterExtra = "", limit = LIMIT): Promise<SteamServer[]> {
+  const base = `\\appid\\${APP_ID}`;
+  const strict = await query(`${base}\\dedicated\\1\\password\\0${filterExtra}`, limit);
+  if (strict.length > 0) return strict;
+  const loose = await query(`${base}${filterExtra}`, limit);
+  console.log(`[7dtd] strict filter returned 0 servers, plain filter returned ${loose.length}`);
+  return loose;
 }
 
 function parseList(list: SteamServer[]): Snapshot {
