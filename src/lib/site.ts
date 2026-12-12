@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+
+export const SITE_NAME = "Server Ranks";
+export const DEFAULT_TITLE = "Server Ranks: top RedM, FiveM, DayZ and 7 Days to Die community servers";
+export const DEFAULT_DESCRIPTION =
+  "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V), DayZ and 7 Days to Die, ordered by players online.";
+
+/**
+ * The site's public origin, used for canonical URLs, Open Graph, the sitemap and robots.txt.
+ * Set NEXT_PUBLIC_SITE_URL (e.g. https://cservers.gg) to pin it. Otherwise it follows Vercel's
+ * production domain, which switches to a custom domain automatically once one is assigned.
+ */
+export const SITE_URL = (() => {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+    "http://localhost:3000";
+  return raw.replace(/\/+$/, "");
+})();
+
+/** Only the production deployment should be indexed; previews and local builds stay out of search. */
+export const INDEXABLE = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : process.env.NODE_ENV === "production";
+
+export function absoluteUrl(path = "/") {
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/** Trim text to a search-snippet length on a word boundary. */
+export function clip(text: string, max = 160) {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max * 0.6)).replace(/[\s,.;:–-]+$/, "")}…`;
+}
+
+/** Title, description, canonical URL and matching Open Graph / Twitter tags for one page. */
+export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { type: "website", siteName: SITE_NAME, url: path, title, description },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
+/** Serialise JSON-LD for a <script type="application/ld+json">, escaping "<" so names can't break out. */
+export function jsonLd(data: unknown) {
+  return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
+}

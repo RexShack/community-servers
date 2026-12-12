@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getAllRankings, getRanking } from "@/lib/servers";
@@ -6,10 +7,44 @@ import { formatNumber } from "@/lib/format";
 import { MiniServerRow } from "@/components/server-row";
 import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
+import { JsonLd } from "@/components/json-ld";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, absoluteUrl, pageMetadata } from "@/lib/site";
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    path: "/",
+  }),
+  // The home page shows the full title, not "… · Server Ranks".
+  title: { absolute: DEFAULT_TITLE },
+};
+
+const STRUCTURED_DATA = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: absoluteUrl("/"),
+    description: DEFAULT_DESCRIPTION,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Community server rankings by game",
+    itemListElement: GAME_IDS.map((id, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: `Top ${GAMES[id].name} servers`,
+      url: absoluteUrl(`/${id}`),
+    })),
+  },
+];
 
 export default function Home() {
   return (
     <>
+      <JsonLd data={STRUCTURED_DATA} />
       <section className="relative overflow-hidden border-b border-border">
         <div className="bg-grid pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-16 sm:px-6 sm:pt-20">

@@ -1,0 +1,31 @@
+import type { MetadataRoute } from "next";
+import { cacheLife } from "next/cache";
+import { getAllRankings } from "@/lib/servers";
+import { GAME_IDS } from "@/lib/games";
+import { absoluteUrl } from "@/lib/site";
+
+// Home, every game page, and every ranked server (top 300 per game). Rebuilt hourly so servers
+// that drop out of the rankings leave the sitemap too.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
+  const all = await getAllRankings();
+  const now = new Date();
+  return [
+    { url: absoluteUrl("/"), lastModified: now, changeFrequency: "hourly", priority: 1 },
+    ...GAME_IDS.map((game) => ({
+      url: absoluteUrl(`/${game}`),
+      lastModified: now,
+      changeFrequency: "hourly" as const,
+      priority: 0.9,
+    })),
+    ...GAME_IDS.flatMap((game) =>
+      all[game].servers.map((s) => ({
+        url: absoluteUrl(`/${game}/${encodeURIComponent(s.id)}`),
+        lastModified: now,
+        changeFrequency: "hourly" as const,
+        priority: s.rank <= 50 ? 0.7 : 0.5,
+      })),
+    ),
+  ];
+}
