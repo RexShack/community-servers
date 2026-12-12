@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { DiscordSignIn } from "@/components/discord-sign-in";
 import { BOOST_WINDOW_DAYS, FREE_BOOSTS_PER_DAY } from "@/lib/boosts/config";
@@ -24,8 +25,15 @@ export default function LoginPage() {
           </Suspense>
         </div>
         <p className="mt-6 text-xs leading-relaxed text-subtle">
-          We only use your Discord name and avatar to show who&apos;s signed in. One account per person: boosts from
-          brand-new Discord accounts or from many accounts on one network are blocked.
+          We use your Discord name and avatar to show who&apos;s signed in, and keep your email with your account (never
+          shown or used for marketing). One account per person: boosts from brand-new Discord accounts or from many
+          accounts on one network are blocked.
+        </p>
+        <p className="mt-3 text-xs leading-relaxed text-subtle">
+          By signing in you agree to our{" "}
+          <Link href="/terms" className="text-muted underline underline-offset-2 hover:text-foreground">Terms of Service</Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="text-muted underline underline-offset-2 hover:text-foreground">Privacy Policy</Link>.
         </p>
       </div>
     </div>
