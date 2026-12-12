@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Inter, Geist_Mono } from "next/font/google";
@@ -7,18 +7,29 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Logo } from "@/components/logo";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { GAMES, GAME_IDS, SOURCES } from "@/lib/games";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "Server Ranks: top RedM, FiveM, DayZ and 7 Days to Die community servers",
+    default: DEFAULT_TITLE,
     template: "%s · Server Ranks",
   },
-  description:
-    "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V), DayZ and 7 Days to Die, ordered by players online.",
+  description: DEFAULT_DESCRIPTION,
+  openGraph: { type: "website", siteName: SITE_NAME, title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
+  robots: INDEXABLE ? { index: true, follow: true, "max-image-preview": "large" } : { index: false, follow: false },
+  formatDetection: { telephone: false, address: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0c0e",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

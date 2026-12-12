@@ -11,6 +11,8 @@ import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
 import { GameInsights } from "@/components/game-insights";
 import { getRanksDayAgo } from "@/lib/stats/queries";
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl, pageMetadata } from "@/lib/site";
 
 export function generateStaticParams() {
   return GAME_IDS.map((game) => ({ game }));
@@ -20,21 +22,32 @@ export async function generateMetadata({ params }: PageProps<"/[game]">): Promis
   const { game } = await params;
   if (!isGameId(game)) return {};
   const g = GAMES[game];
-  return {
-    title: `Top ${g.name} servers`,
-    description: `Live ranking of ${g.name}${g.title !== g.name ? ` (${g.title})` : ""} community servers by players online.`,
-  };
+  const full = g.title !== g.name ? `${g.name} (${g.title})` : g.name;
+  return pageMetadata({
+    title: `Top ${g.name} servers: live ${g.title !== g.name ? `${g.title} ` : ""}server list`,
+    description: `The most popular ${full} community servers right now, ranked live by players online. Compare player counts, tags and languages, then join in one click.`,
+    path: `/${game}`,
+  });
 }
 
 export default async function GamePage({ params }: PageProps<"/[game]">) {
   const { game } = await params;
   if (!isGameId(game)) notFound();
   const g = GAMES[game];
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Overview", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: `${g.name} servers`, item: absoluteUrl(`/${game}`) },
+    ],
+  };
   return (
     <>
+      <JsonLd data={breadcrumbs} />
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <nav className="text-sm text-muted">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted">
             <Link href="/" className="hover:text-foreground">Overview</Link>
             <span className="mx-2 text-subtle">/</span>
             <span className="text-foreground">{g.name}</span>
@@ -53,14 +66,14 @@ export default async function GamePage({ params }: PageProps<"/[game]">) {
                 .
               </p>
             </div>
-            <Suspense fallback={null}>
+            <Suspense fallback={<SummaryFallback />}>
               <Summary game={game} />
             </Suspense>
           </div>
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="mb-8 h-[318px] animate-pulse rounded-xl border border-border bg-surface" />}>
           <GameInsights game={game} />
         </Suspense>
         <Suspense fallback={<ListSkeleton rows={12} />}>
@@ -68,6 +81,22 @@ export default async function GamePage({ params }: PageProps<"/[game]">) {
         </Suspense>
       </div>
     </>
+  );
+}
+
+/** Same shape as Summary, so the header doesn't jump when the numbers arrive. */
+function SummaryFallback() {
+  return (
+    <dl className="flex gap-8 text-sm">
+      <div>
+        <dt className="text-muted">Players</dt>
+        <dd className="mt-0.5 text-xl font-semibold tabular-nums">—</dd>
+      </div>
+      <div>
+        <dt className="text-muted">Servers</dt>
+        <dd className="mt-0.5 text-xl font-semibold tabular-nums">—</dd>
+      </div>
+    </dl>
   );
 }
 
@@ -102,5 +131,23 @@ async function Rankings({ game }: { game: GameId }) {
   const servers = before
     ? data.servers.map((s) => ({ ...s, rankChange: before[s.id] ? before[s.id] - s.rank : null }))
     : data.servers;
-  return <ServerTable servers={servers} boosts={GAMES[game].boosts} />;
+  const list = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `Top ${GAMES[game].name} servers`,
+    itemListOrder: "https://schema.org/ItemListOrderDescending",
+    numberOfItems: Math.min(servers.length, 50),
+    itemListElement: servers.slice(0, 50).map((s) => ({
+      "@type": "ListItem",
+      position: s.rank,
+      name: s.name,
+      url: absoluteUrl(`/${game}/${s.id}`),
+    })),
+  };
+  return (
+    <>
+      <JsonLd data={list} />
+      <ServerTable servers={servers} boosts={GAMES[game].boosts} />
+    </>
+  );
 }

@@ -9,16 +9,22 @@ import { formatNumber, langName, langOf } from "@/lib/format";
 import { ServerIcon } from "@/components/server-icon";
 import { CopyButton } from "@/components/copy-button";
 import { ServerHistory } from "@/components/server-history";
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl, clip, pageMetadata } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[game]/[id]">): Promise<Metadata> {
   const { game, id } = await params;
   if (!isGameId(game)) return {};
   const server = await getServer(game, decodeURIComponent(id));
-  if (!server) return { title: "Server not found" };
-  return {
-    title: server.name,
-    description: server.description || `${server.name} on ${GAMES[server.game].name}`,
-  };
+  if (!server) return { title: "Server not found", robots: { index: false } };
+  const g = GAMES[server.game];
+  const status = `${formatNumber(server.players)}${server.maxPlayers ? `/${formatNumber(server.maxPlayers)}` : ""} players online`;
+  const about = server.description ? `${server.description.replace(/\s+/g, " ").trim()}. ` : "";
+  return pageMetadata({
+    title: `${clip(server.name, 60)} · ${g.name} server`,
+    description: clip(`${about}${server.name} is a ${g.title} (${g.name}) community server with ${status}. See player history, rank and how to join.`),
+    path: `/${server.game}/${server.id}`,
+  });
 }
 
 export default function ServerPage({ params }: PageProps<"/[game]/[id]">) {
@@ -43,9 +49,34 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
   const secondary =
     "rounded-lg border border-border-strong px-4 py-2.5 text-center text-sm text-muted transition hover:bg-surface-2 hover:text-foreground";
 
+  const url = absoluteUrl(`/${server.game}/${server.id}`);
+  const structured = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Overview", item: absoluteUrl("/") },
+        { "@type": "ListItem", position: 2, name: `${game.name} servers`, item: absoluteUrl(`/${server.game}`) },
+        { "@type": "ListItem", position: 3, name: server.name, item: url },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "GameServer",
+      name: server.name,
+      url,
+      ...(server.description && { description: clip(server.description, 300) }),
+      ...(server.icon && { image: server.icon }),
+      game: { "@type": "VideoGame", name: game.title },
+      playersOnline: server.players,
+      serverStatus: "https://schema.org/Online",
+    },
+  ];
+
   return (
     <article>
-      <nav className="text-sm text-muted">
+      <JsonLd data={structured} />
+      <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/" className="hover:text-foreground">Overview</Link>
         <span className="mx-2 text-subtle">/</span>
         <Link href={`/${server.game}`} className="hover:text-foreground">{game.name}</Link>
@@ -57,10 +88,12 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
         {server.banner ? (
           <img
             src={server.banner}
-            alt=""
+            alt={`${server.name} banner`}
+            width={1200}
+            height={300}
             className="aspect-[4/1] max-h-52 w-full object-cover"
             referrerPolicy="no-referrer"
-            loading="lazy"
+            fetchPriority="high"
           />
         ) : (
           <div
@@ -70,7 +103,7 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
         )}
         <div className="flex flex-col gap-6 p-5 sm:p-6 md:flex-row md:items-start">
           <div className="-mt-12 shrink-0 rounded-xl border-4 border-surface bg-surface">
-            <ServerIcon src={server.icon} name={server.name} size={80} />
+            <ServerIcon src={server.icon} name={server.name} size={80} alt={`${server.name} logo`} priority />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
