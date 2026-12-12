@@ -138,16 +138,19 @@ async function query(filter: string, limit: number): Promise<SteamServer[]> {
 }
 
 /**
- * Asks for dedicated, password-free servers. If Steam ignores those filters and returns nothing,
- * falls back to the plain app filter (passworded servers can't be told apart then).
+ * Steam returns at most LIMIT servers per call and 7 Days to Die lists more than that, mostly
+ * empty ones. So servers with players and empty servers are asked for separately: the ranking
+ * needs every populated server, and the stats need empty ones to tell "quiet" from "offline".
  */
 async function fetchList(filterExtra = "", limit = LIMIT): Promise<SteamServer[]> {
-  const base = `\\appid\\${APP_ID}`;
-  const strict = await query(`${base}\\dedicated\\1\\password\\0${filterExtra}`, limit);
-  if (strict.length > 0) return strict;
-  const loose = await query(`${base}${filterExtra}`, limit);
-  console.log(`[7dtd] strict filter returned 0 servers, plain filter returned ${loose.length}`);
-  return loose;
+  const base = `\\appid\\${APP_ID}${filterExtra}`;
+  const [busy, quiet] = await Promise.all([query(`${base}\\empty\\1`, limit), query(`${base}\\noplayers\\1`, limit)]);
+  if (process.env.SDTD_DEBUG !== "0" && !filterExtra) {
+    const [pw, ded] = await Promise.all([query(`${base}\\password\\0`, 5), query(`${base}\\dedicated\\1`, 5)]);
+    console.log(`[7dtd] busy=${busy.length} quiet=${quiet.length} pw0=${pw.length} ded1=${ded.length} keys=${Object.keys(busy[0] ?? {}).join(",")} sample=${JSON.stringify(busy[0] ?? null)}`);
+  }
+  if (busy.length === 0 && quiet.length === 0) return query(base, limit);
+  return [...busy, ...quiet];
 }
 
 function parseList(list: SteamServer[]): Snapshot {
