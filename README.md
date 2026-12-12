@@ -14,7 +14,7 @@ Live rankings of community game servers for **RedM** (Red Dead Redemption 2), **
 |---|---|---|
 | RedM, FiveM | Public Cfx.re server list stream (protobuf) | `src/lib/providers/cfx.ts` |
 | DayZ | Public [DZSA Launcher](https://dayzsalauncher.com) server list, no API key. Official and passworded servers are left out | `src/lib/providers/dayz.ts` |
-| 7 Days to Die | Steam master server via the Steam Web API (`IGameServersService/GetServerList`, app 251570). Needs `STEAM_API_KEY`. Passworded servers are left out; there are no official servers. Player counts exclude bots | `src/lib/providers/7dtd.ts` |
+| 7 Days to Die | Steam master server via the Steam Web API (`IGameServersService/GetServerList`, app 251570). Needs `STEAM_API_KEY`. There are no official servers. Steam has no password flag for this game, so passworded servers stay in. Servers with players and empty servers are fetched separately because Steam caps a reply at 10,000. Player counts exclude bots | `src/lib/providers/7dtd.ts` |
 
 ## Adding a game
 

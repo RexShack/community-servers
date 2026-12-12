@@ -3,8 +3,9 @@
 // Steam Web API, which needs a free key in the STEAM_API_KEY environment variable
 // (https://steamcommunity.com/dev/apikey). Without one the game shows as unavailable.
 //
-// The Fun Pimps don't run official servers, so every listed server is a community one. Passworded,
-// non-dedicated and LAN/0.0.0.0 servers are left out.
+// The Fun Pimps don't run official servers, so every listed server is a community one. Non-dedicated
+// and LAN/0.0.0.0 servers are left out. Steam's list has no password flag for this game (the
+// \password\0 filter returns nothing), so passworded servers can't be told apart.
 import { cacheLife } from "next/cache";
 import { cleanText } from "../format";
 import { emptyRanking, rankServers, type GameRanking, type ServerDetail, type ServerSummary } from "../types";
@@ -32,6 +33,7 @@ type SteamServer = {
   secure?: boolean;
   dedicated?: boolean;
   os?: string;
+  /** For this game an encoded binary blob, not readable keywords. */
   gametype?: string;
 };
 
@@ -79,16 +81,10 @@ function worldKind(map: string) {
   return map ? "Random world" : "";
 }
 
-/**
- * Some servers put short keywords in the Steam "gametype" field. Keep the ones that read as tags
- * (no key=value noise, short, letters first).
- */
-function keywordsOf(raw: string | undefined) {
-  return cleanText(raw)
-    .split(/[,;]/)
-    .map((t) => t.trim().toLowerCase())
-    .filter((t) => t.length >= 2 && t.length <= 24 && /^[a-z]/.test(t) && !/[=:]/.test(t))
-    .slice(0, 6);
+/** Steam pads versions like "01.03.50"; show "1.3.50". */
+function versionOf(raw: string | undefined) {
+  const v = cleanText(raw).slice(0, 24);
+  return /^\d+(\.\d+)+$/.test(v) ? v.split(".").map((p) => String(Number(p))).join(".") : v;
 }
 
 function isValid(s: SteamServer) {
@@ -109,7 +105,7 @@ function toSummary(s: SteamServer): Omit<ServerSummary, "rank"> {
   const map = cleanText(s.map).slice(0, 40);
   const world = worldKind(map);
   const region = REGIONS[s.region ?? -1] ?? "";
-  const tags = [...new Set([world.toLowerCase(), ...keywordsOf(s.gametype)].filter(Boolean))];
+  const tags = world ? [world.toLowerCase()] : [];
   return {
     id: idOf(s),
     name: (cleanText(s.name) || idOf(s)).slice(0, 120),
@@ -139,16 +135,13 @@ async function query(filter: string, limit: number): Promise<SteamServer[]> {
 
 /**
  * Steam returns at most LIMIT servers per call and 7 Days to Die lists more than that, mostly
- * empty ones. So servers with players and empty servers are asked for separately: the ranking
- * needs every populated server, and the stats need empty ones to tell "quiet" from "offline".
+ * empty ones (about 1,800 with players and well over 10,000 empty, Dec 2026). So servers with
+ * players and empty servers are asked for separately: the ranking gets every populated server,
+ * and the stats get up to LIMIT empty ones to tell "quiet" from "offline".
  */
 async function fetchList(filterExtra = "", limit = LIMIT): Promise<SteamServer[]> {
   const base = `\\appid\\${APP_ID}${filterExtra}`;
   const [busy, quiet] = await Promise.all([query(`${base}\\empty\\1`, limit), query(`${base}\\noplayers\\1`, limit)]);
-  if (process.env.SDTD_DEBUG !== "0" && !filterExtra) {
-    const [pw, ded] = await Promise.all([query(`${base}\\password\\0`, 5), query(`${base}\\dedicated\\1`, 5)]);
-    console.log(`[7dtd] busy=${busy.length} quiet=${quiet.length} pw0=${pw.length} ded1=${ded.length} keys=${Object.keys(busy[0] ?? {}).join(",")} sample=${JSON.stringify(busy[0] ?? null)}`);
-  }
   if (busy.length === 0 && quiet.length === 0) return query(base, limit);
   return [...busy, ...quiet];
 }
@@ -216,11 +209,9 @@ async function getSdtdServer(id: string): Promise<ServerDetail | null> {
   ];
   const region = REGIONS[s.region ?? -1];
   if (region) details.push({ label: "Region", value: region });
-  if (s.version) details.push({ label: "Version", value: cleanText(s.version).slice(0, 24) });
+  if (s.version) details.push({ label: "Version", value: versionOf(s.version) });
   details.push({ label: "Anti-cheat", value: s.secure ? "EAC on" : "EAC off" });
   if (s.os) details.push({ label: "Host OS", value: s.os === "l" ? "Linux" : "Windows" });
-  const keywords = keywordsOf(s.gametype);
-  if (keywords.length) details.push({ label: "Keywords", value: keywords.join(", ") });
 
   return {
     ...summary,
