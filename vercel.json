@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/cron/snapshot/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "snapshot": {
+      "schedule": "*/15 * * * *",
+      "function": "api/cron/snapshot"
+    }
+  }
+}

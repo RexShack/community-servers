@@ -30,8 +30,9 @@ export function ServerRow({ server }: { server: ServerSummary }) {
         href={`/${server.game}/${server.id}`}
         className={`${ROW_GRID} group px-4 py-3 transition-colors hover:bg-surface-2`}
       >
-        <span className="flex justify-center">
+        <span className="flex flex-col items-center">
           <RankBadge rank={server.rank} />
+          <RankChange change={server.rankChange} />
         </span>
         <span className="flex min-w-0 items-center gap-3">
           <ServerIcon src={server.icon} name={server.name} size={40} />
@@ -73,5 +74,23 @@ export function MiniServerRow({ server }: { server: ServerSummary }) {
         </span>
       </Link>
     </li>
+  );
+}
+
+/** Small ▲/▼ under the rank: movement since yesterday. */
+export function RankChange({ change }: { change: number | null | undefined }) {
+  if (change === undefined || change === 0) return null;
+  if (change === null) {
+    return <span className="mt-0.5 text-[9px] font-medium uppercase tracking-wide text-accent" title="New in the ranking since yesterday">New</span>;
+  }
+  const up = change > 0;
+  return (
+    <span
+      className={`mt-0.5 font-mono text-[10px] leading-none tabular-nums ${up ? "text-live" : "text-[#f87171]"}`}
+      title={`${up ? "Up" : "Down"} ${Math.abs(change)} since yesterday`}
+    >
+      {up ? "▲" : "▼"}
+      {Math.abs(change)}
+    </span>
   );
 }
