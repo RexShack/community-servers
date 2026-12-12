@@ -31,8 +31,10 @@ export type GameRanking = {
 export type ServerDetail = ServerSummary & {
   banner: string | null;
   owner: { name: string; avatar: string | null; profile: string | null } | null;
-  /** null when the source doesn't publish player names. */
-  playerList: { name: string; ping: number | null }[] | null;
+  /** Named players only; empty when names are hidden or not published. ping is null when unknown. */
+  playerList: { name: string; ping: number | null }[];
+  /** Why the list is empty, shown in place of names. */
+  playerListNote: string | null;
   /** Label/value rows for the Details card. */
   details: { label: string; value: string }[];
   /** The fourth stat tile (after players, capacity and rank). */

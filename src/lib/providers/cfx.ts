@@ -125,6 +125,24 @@ async function getCfxRankings(): Promise<Record<CfxGame, GameRanking>> {
   return result;
 }
 
+// Many servers now hide player names: the list comes back as "Player" (or "Anon0", "Anon1", ...)
+// with a 0 ms ping. Such a list tells visitors nothing, so it's dropped and the page says why.
+const GENERIC_NAME = /^(player|anon(ymous)?|unknown|hidden)?\s*#?\d*$/i;
+
+function playerListOf(players: { name?: string; ping?: number }[]): Pick<ServerDetail, "playerList" | "playerListNote"> {
+  const list = players.map((p) => ({ name: cleanText(p.name).slice(0, 40), ping: Math.max(0, p.ping ?? 0) }));
+  if (list.length === 0) return { playerList: [], playerListNote: "This server doesn\u2019t share its player list." };
+  const named = list.filter((p) => !GENERIC_NAME.test(p.name));
+  if (named.length < list.length * 0.5) {
+    return { playerList: [], playerListNote: "This server hides player names, so only the player count is shown." };
+  }
+  const pings = list.some((p) => p.ping > 0);
+  return {
+    playerList: named.map((p) => ({ name: p.name, ping: pings ? p.ping : null })).sort((a, b) => a.name.localeCompare(b.name)),
+    playerListNote: null,
+  };
+}
+
 type SingleResponse = {
   EndPoint?: string;
   Data?: {
@@ -206,9 +224,7 @@ export async function getCfxServer(id: string): Promise<ServerDetail | null> {
           profile: d.ownerProfile && SAFE_URL.test(d.ownerProfile) ? d.ownerProfile : null,
         }
       : null,
-    playerList: (d.players ?? [])
-      .map((p) => ({ name: cleanText(p.name).slice(0, 40), ping: p.ping ?? 0 }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
+    ...playerListOf(d.players ?? []),
     details,
     highlight: { label: "Boosts", value: formatNumber(summary.boosts), hint: "Cfx.re upvote power" },
     addons: resources.length ? { label: "Resources", items: resources.map((name) => ({ name })) } : null,
