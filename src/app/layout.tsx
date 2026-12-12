@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Inter, Geist_Mono } from "next/font/google";
 import { Logo } from "@/components/logo";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
+import { GAMES, GAME_IDS, SOURCES } from "@/lib/games";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -11,11 +12,11 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: {
-    default: "Server Ranks: top RedM and FiveM community servers",
+    default: "Server Ranks: top RedM, FiveM and DayZ community servers",
     template: "%s · Server Ranks",
   },
   description:
-    "Live rankings of community roleplay servers for RedM (Red Dead Redemption 2) and FiveM (GTA V), ordered by players online.",
+    "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V) and DayZ, ordered by players online.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -35,14 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </Suspense>
               </div>
             </div>
-            <a
-              href="https://forum.cfx.re/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden text-sm text-muted hover:text-foreground md:block"
-            >
-              Cfx.re forum ↗
-            </a>
+            <Link href="/api/servers" prefetch={false} className="hidden text-sm text-muted hover:text-foreground md:block">
+              JSON API
+            </Link>
           </nav>
           <div className="border-t border-border px-4 py-1.5 sm:hidden">
             <Suspense fallback={<SiteNavFallback />}>
@@ -59,27 +55,38 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <span className="font-semibold tracking-tight">Server Ranks</span>
               </div>
               <p className="mt-3 max-w-sm text-muted">
-                Live rankings of community servers, built from the public Cfx.re server list and refreshed every few
-                minutes.
+                Live rankings of community servers, built from the public{" "}
+                {SOURCES.map((s, i) => (
+                  <span key={s.name}>
+                    {i > 0 && " and "}
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+                      {s.name}
+                    </a>
+                  </span>
+                ))}{" "}
+                server lists and refreshed every few minutes.
               </p>
             </div>
             <div>
               <p className="font-medium">Rankings</p>
               <ul className="mt-3 space-y-2 text-muted">
-                <li><Link href="/redm" className="hover:text-foreground">RedM servers</Link></li>
-                <li><Link href="/fivem" className="hover:text-foreground">FiveM servers</Link></li>
+                {GAME_IDS.map((id) => (
+                  <li key={id}>
+                    <Link href={`/${id}`} className="hover:text-foreground">{GAMES[id].name} servers</Link>
+                  </li>
+                ))}
               </ul>
             </div>
             <div>
               <p className="font-medium">Developers</p>
               <ul className="mt-3 space-y-2 text-muted">
-                <li><Link href="/api/servers?game=redm" prefetch={false} className="hover:text-foreground">JSON API</Link></li>
+                <li><Link href="/api/servers" prefetch={false} className="hover:text-foreground">JSON API</Link></li>
               </ul>
             </div>
           </div>
           <div className="border-t border-border">
             <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
-              Not affiliated with Cfx.re, Rockstar Games or Take-Two Interactive. Server names and images belong to
+              Not affiliated with Cfx.re, Rockstar Games, Take-Two Interactive, Bohemia Interactive or DZSA Launcher. Server names and images belong to
               their owners.
             </p>
           </div>

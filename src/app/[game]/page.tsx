@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getRankings } from "@/lib/servers";
+import { getRanking } from "@/lib/servers";
 import { GAMES, GAME_IDS, isGameId, type GameId } from "@/lib/games";
 import { formatNumber } from "@/lib/format";
 import { ServerTable } from "@/components/server-table";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[game]">): Promis
   const g = GAMES[game];
   return {
     title: `Top ${g.name} servers`,
-    description: `Live ranking of ${g.name} (${g.title}) community servers by players online.`,
+    description: `Live ranking of ${g.name}${g.title !== g.name ? ` (${g.title})` : ""} community servers by players online.`,
   };
 }
 
@@ -42,7 +42,13 @@ export default async function GamePage({ params }: PageProps<"/[game]">) {
                 <span className="h-9 w-1 rounded-full" style={{ background: g.accent }} />
                 <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Top {g.name} servers</h1>
               </div>
-              <p className="mt-2 text-muted">{g.title} community servers, ranked by players online.</p>
+              <p className="mt-2 text-muted">
+                {g.title} community servers, ranked by players online. Data from{" "}
+                <a href={g.source.url} target="_blank" rel="noopener noreferrer" className="underline decoration-border-strong underline-offset-2 hover:text-foreground">
+                  {g.source.name}
+                </a>
+                .
+              </p>
             </div>
             <Suspense fallback={null}>
               <Summary game={game} />
@@ -60,9 +66,9 @@ export default async function GamePage({ params }: PageProps<"/[game]">) {
 }
 
 async function Summary({ game }: { game: GameId }) {
-  const data = await getRankings();
+  const data = await getRanking(game);
   if (data.error) return null;
-  const t = data.totals[game];
+  const t = data.totals;
   return (
     <dl className="flex gap-8 text-sm">
       <div>
@@ -82,7 +88,7 @@ async function Summary({ game }: { game: GameId }) {
 }
 
 async function Rankings({ game }: { game: GameId }) {
-  const data = await getRankings();
-  if (data.error) return <DataError message={data.error} />;
-  return <ServerTable servers={data.servers[game]} />;
+  const data = await getRanking(game);
+  if (data.error) return <DataError source={GAMES[game].source.name} message={data.error} />;
+  return <ServerTable servers={data.servers} boosts={GAMES[game].boosts} />;
 }

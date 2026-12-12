@@ -1,4 +1,4 @@
-/** Strip FiveM ^0-^9 colour codes and RedM ~x~ formatting from server names. */
+/** Strip FiveM ^0-^9 colour codes, RedM ~x~ formatting and control characters from server names. */
 export function cleanText(input: string | undefined | null): string {
   if (!input) return "";
   return input
