@@ -45,9 +45,14 @@ const HEADERS = {
 /** How many servers we keep per game for the ranking pages. */
 export const TOP_N = 300;
 
-// proto3 leaves out zero values, so a missing iconVersion means version 0, not "no icon".
-function iconUrl(id: string, iconVersion: number | undefined) {
-  return `https://servers-live.fivem.net/servers/icon/${id}/${iconVersion}.png`;
+const ICON_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(cfx-services\.net|fivem\.net|cfx\.re)\//i;
+
+// Cfx.re now publishes each server's profile image as vars.icon_url. Older servers only have the
+// legacy servers-live icon, addressed by iconVersion (proto3 leaves out a zero version).
+function iconUrl(id: string, vars: Record<string, string>, iconVersion: number | undefined) {
+  const url = vars.icon_url?.trim();
+  if (url && ICON_HOSTS.test(url) && !/[\s"'<>]/.test(url)) return url;
+  return `https://servers-live.fivem.net/servers/icon/${id}/${iconVersion ?? 0}.png`;
 }
 
 function gameOf(vars: Record<string, string>): GameId {
@@ -79,7 +84,7 @@ function toSummary(s: RawServer, game: GameId): Omit<ServerSummary, "rank"> {
     mapname: cleanText(s.mapname).slice(0, 40),
     tags: parseTags(s.vars.tags),
     locale: s.vars.locale && s.vars.locale !== "root-AQ" ? s.vars.locale : "",
-    icon: iconUrl(s.id, s.iconVersion ?? 0),
+    icon: iconUrl(s.id, s.vars, s.iconVersion),
     boosts: Math.max(0, s.upvotePower),
     game,
   };
@@ -230,7 +235,7 @@ export async function getServer(id: string): Promise<ServerDetail | null> {
       .sort((a, b) => a.name.localeCompare(b.name)),
     vars: Object.fromEntries(
       Object.entries(vars)
-        .filter(([k]) => !k.startsWith("banner_") && k !== "sv_projectDesc")
+        .filter(([k]) => !k.startsWith("banner_") && k !== "sv_projectDesc" && k !== "icon_url")
         .slice(0, 40)
         .map(([k, v]) => [k, cleanText(String(v)).slice(0, 200)]),
     ),

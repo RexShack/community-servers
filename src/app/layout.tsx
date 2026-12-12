@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono, Rye } from "next/font/google";
+import { Suspense } from "react";
+import { Inter, Geist_Mono } from "next/font/google";
+import { Logo } from "@/components/logo";
+import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const display = Rye({ variable: "--font-display", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: {
@@ -18,35 +20,69 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col font-sans">
-        <header className="border-b border-border/70 bg-background/80 backdrop-blur sticky top-0 z-20">
-          <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-md bg-accent font-display text-lg text-black">
-                ★
-              </span>
-              <span className="font-display text-xl tracking-wide">Server Ranks</span>
-            </Link>
-            <div className="flex items-center gap-1 text-sm">
-              <Link href="/redm" className="rounded-md px-3 py-1.5 text-muted hover:bg-surface hover:text-foreground">
-                RedM
+    <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
+        <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
+          <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+            <div className="flex items-center gap-8">
+              <Link href="/" className="flex items-center gap-2.5">
+                <Logo className="h-7 w-7" />
+                <span className="text-[15px] font-semibold tracking-tight">Server Ranks</span>
               </Link>
-              <Link href="/fivem" className="rounded-md px-3 py-1.5 text-muted hover:bg-surface hover:text-foreground">
-                FiveM
-              </Link>
+              <div className="hidden sm:block">
+                <Suspense fallback={<SiteNavFallback />}>
+                  <SiteNav />
+                </Suspense>
+              </div>
             </div>
+            <a
+              href="https://forum.cfx.re/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden text-sm text-muted hover:text-foreground md:block"
+            >
+              Cfx.re forum ↗
+            </a>
           </nav>
+          <div className="border-t border-border px-4 py-1.5 sm:hidden">
+            <Suspense fallback={<SiteNavFallback />}>
+              <SiteNav />
+            </Suspense>
+          </div>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-border/70 py-8 text-center text-xs text-muted">
-          <p>
-            Live data from the public Cfx.re server list, refreshed every few minutes. Not affiliated with
-            Cfx.re, Rockstar Games or Take-Two.
-          </p>
+        <footer className="mt-16 border-t border-border">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <Logo className="h-6 w-6" />
+                <span className="font-semibold tracking-tight">Server Ranks</span>
+              </div>
+              <p className="mt-3 max-w-sm text-muted">
+                Live rankings of community servers, built from the public Cfx.re server list and refreshed every few
+                minutes.
+              </p>
+            </div>
+            <div>
+              <p className="font-medium">Rankings</p>
+              <ul className="mt-3 space-y-2 text-muted">
+                <li><Link href="/redm" className="hover:text-foreground">RedM servers</Link></li>
+                <li><Link href="/fivem" className="hover:text-foreground">FiveM servers</Link></li>
+              </ul>
+            </div>
+            <div>
+              <p className="font-medium">Developers</p>
+              <ul className="mt-3 space-y-2 text-muted">
+                <li><Link href="/api/servers?game=redm" prefetch={false} className="hover:text-foreground">JSON API</Link></li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-border">
+            <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
+              Not affiliated with Cfx.re, Rockstar Games or Take-Two Interactive. Server names and images belong to
+              their owners.
+            </p>
+          </div>
         </footer>
       </body>
     </html>
