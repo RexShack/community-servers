@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
             <div className="flex items-center gap-8">
               <Link href="/" className="flex items-center gap-2.5">
-                <Logo className="h-8 w-8" />
+                <Logo className="h-10 w-10" />
                 <span className="text-[15px] font-semibold tracking-tight">GGShards</span>
               </Link>
               <div className="hidden sm:block">
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
             <div>
               <div className="flex items-center gap-2.5">
-                <Logo className="h-6 w-6" />
+                <Logo className="h-8 w-8" />
                 <span className="font-semibold tracking-tight">GGShards</span>
               </div>
               <p className="mt-3 max-w-sm text-muted">
