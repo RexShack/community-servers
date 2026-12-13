@@ -76,7 +76,7 @@ function toSummary(s: RawServer, game: CfxGame): Omit<ServerSummary, "rank"> {
   return {
     id: s.id,
     name: name.slice(0, 120),
-    description: description.slice(0, 200),
+    description: description.slice(0, 250),
     players: Math.max(0, s.clients),
     maxPlayers: Math.max(0, s.maxClients),
     gametype: cleanText(s.gametype).slice(0, 40),
