@@ -68,7 +68,11 @@ const sections = [
         </ul>
         <p>
           We also work out when your Discord account was created from its user ID. We never see your Discord password,
-          your messages, your friends or the Discord servers you&apos;re in.
+          your messages, your friends or the list of Discord servers you&apos;re in.
+        </p>
+        <p>
+          Boosting requires membership of our Discord server. When you view a server page while signed in, or boost, our
+          Discord bot asks Discord whether your user ID is a member of our server. We don&apos;t store the answer.
         </p>
         <p>
           We use your name and avatar to show that you&apos;re signed in. Your email address is stored by Supabase as
@@ -135,7 +139,7 @@ const sections = [
           (our <Link href="/terms">Terms of Service</Link>).
         </li>
         <li>
-          <strong>To prevent abuse and keep the rankings fair</strong> (network limits, account age checks, hosting
+          <strong>To prevent abuse and keep the rankings fair</strong> (network limits, account age and Discord membership checks, hosting
           logs): our legitimate interest in running a fair and secure service.
         </li>
         <li>
@@ -162,7 +166,8 @@ const sections = [
             <strong>Supabase Inc.</strong> for sign-in and our database, which is hosted in London (UK);
           </li>
           <li>
-            <strong>Discord Inc.</strong>, which handles the sign-in step itself under its own privacy policy.
+            <strong>Discord Inc.</strong>, which handles the sign-in step itself under its own privacy policy, and receives your user ID when we check
+            that you&apos;re in our server.
           </li>
         </ul>
         <p>

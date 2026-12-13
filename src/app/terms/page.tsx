@@ -53,7 +53,7 @@ const sections = [
     title: "Accounts",
     body: (
       <ul>
-        <li>You don&apos;t need an account to browse. You need one, through Discord sign-in, to boost servers.</li>
+        <li>You don&apos;t need an account to browse. To boost servers you need one, through Discord sign-in, and you need to be a member of our Discord server.</li>
         <li>You must be at least 13 years old to create an account.</li>
         <li>
           One account per person. Don&apos;t create or use extra accounts, or let others use yours, to get more boosts.

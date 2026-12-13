@@ -27,6 +27,18 @@ Rust, Valheim and 7 Days to Die need a free Steam Web API key in `STEAM_API_KEY`
 
 Navigation, the home page, the game pages, server pages and the API all pick the new game up from that list.
 
+## Boosting and Discord
+
+To boost, a visitor must be signed in with Discord **and** be a member of the GGShard Discord server
+(`DISCORD_URL` in `src/lib/site.ts`). The server checks this through a Discord bot, so set these in Vercel:
+
+| Variable | Value |
+|---|---|
+| `DISCORD_BOT_TOKEN` | Token of a bot that has joined the server (no permissions or privileged intents needed). Keep it secret |
+| `DISCORD_GUILD_ID` | The server's ID (Discord: enable Developer Mode, right-click the server, Copy Server ID) |
+
+Until both are set, nobody can boost.
+
 ## SEO
 
 Every page sets its own title, description, canonical URL and Open Graph/Twitter tags through `pageMetadata()` in

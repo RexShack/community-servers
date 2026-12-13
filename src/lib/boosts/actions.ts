@@ -3,24 +3,21 @@
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { updateTag } from "next/cache";
-import type { User } from "@supabase/supabase-js";
 import { isGameId } from "../games";
 import { getServer } from "../servers";
 import { sql, withTimeout } from "../db";
 import { getMember } from "../supabase/server";
 import { BOOSTS_TAG } from "./queries";
+import { discordId, getMembership } from "./membership";
 import { FREE_BOOSTS_PER_DAY, IP_BOOSTS_PER_DAY, MIN_DISCORD_ACCOUNT_AGE_DAYS } from "./config";
 
 export type BoostResult =
   | { ok: true; left: number }
-  | { ok: false; error: string; left?: number; signIn?: boolean };
+  | { ok: false; error: string; left?: number; signIn?: boolean; joinDiscord?: boolean };
 
 /** When a Discord account was made, from its snowflake id. */
-function discordCreatedAt(user: User): Date | null {
-  const identity = user.identities?.find((i) => i.provider === "discord");
-  const raw = String(identity?.identity_data?.provider_id ?? identity?.identity_data?.sub ?? identity?.id ?? "");
-  if (!/^\d{15,22}$/.test(raw)) return null;
-  return new Date(Number((BigInt(raw) >> BigInt(22)) + BigInt(1420070400000)));
+function discordCreatedAt(id: string): Date {
+  return new Date(Number((BigInt(id) >> BigInt(22)) + BigInt(1420070400000)));
 }
 
 /** Salted hash of the caller's IP, so the per-network cap works without storing addresses. */
@@ -41,15 +38,19 @@ export async function boostServer(game: string, id: string): Promise<BoostResult
     return { ok: false, error: "Unknown server." };
   }
 
-  // Abuse checks: verified email for email accounts, and no brand-new Discord accounts.
-  const created = discordCreatedAt(user);
-  if (created) {
-    const ageDays = (Date.now() - created.getTime()) / 86_400_000;
-    if (ageDays < MIN_DISCORD_ACCOUNT_AGE_DAYS) {
-      return { ok: false, error: `Your Discord account needs to be at least ${MIN_DISCORD_ACCOUNT_AGE_DAYS} days old to boost.` };
-    }
-  } else if (!user.email_confirmed_at) {
-    return { ok: false, error: "Confirm your email address before boosting." };
+  // Boosting needs a Discord sign-in, an account that isn't brand new, and membership of our server.
+  const discord = discordId(user);
+  if (!discord) return { ok: false, error: "Sign in with Discord to boost.", signIn: true };
+  const ageDays = (Date.now() - discordCreatedAt(discord).getTime()) / 86_400_000;
+  if (ageDays < MIN_DISCORD_ACCOUNT_AGE_DAYS) {
+    return { ok: false, error: `Your Discord account needs to be at least ${MIN_DISCORD_ACCOUNT_AGE_DAYS} days old to boost.` };
+  }
+  const membership = await getMembership(discord);
+  if (membership === "not_member") {
+    return { ok: false, error: "Join our Discord server to boost.", joinDiscord: true };
+  }
+  if (membership === "unknown") {
+    return { ok: false, error: "We couldn't check your Discord membership. Try again in a minute." };
   }
 
   // Only real, listed servers can be boosted.

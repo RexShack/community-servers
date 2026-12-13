@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { boostServer } from "@/lib/boosts/actions";
 import { formatNumber } from "@/lib/format";
 import { FREE_BOOSTS_PER_DAY } from "@/lib/boosts/config";
+import { DISCORD_URL } from "@/lib/site";
+import { DiscordIcon } from "./discord-icon";
 
 type Props = {
   game: string;
   id: string;
   count: number;
   signedIn: boolean;
+  needsDiscord: boolean;
   enabled: boolean;
   left: number;
   givenToday: number;
@@ -28,6 +31,10 @@ export function BoostIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export function BoostButton(p: Props) {
   const pathname = usePathname();
+  const router = useRouter();
+  // Set when a boost is refused because they've since left the server.
+  const [refused, setRefused] = useState(false);
+  const mustJoin = p.needsDiscord || refused;
   const [count, setCount] = useState(p.count);
   const [left, setLeft] = useState(p.left);
   const [given, setGiven] = useState(p.givenToday);
@@ -45,6 +52,7 @@ export function BoostButton(p: Props) {
         setMessage({ text: r.left > 0 ? `Boosted! ${r.left} left today.` : "Boosted! That was your last boost for today.", error: false });
       } else {
         if (r.left !== undefined) setLeft(r.left);
+        if (r.joinDiscord) setRefused(true);
         setMessage({ text: r.error, error: true });
       }
     });
@@ -79,6 +87,28 @@ export function BoostButton(p: Props) {
           >
             <BoostIcon /> Sign in to boost
           </Link>
+        ) : mustJoin ? (
+          <>
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shard btn-primary flex items-center justify-center gap-2 px-6 py-3 text-sm transition"
+            >
+              <DiscordIcon className="h-4 w-4" /> Join our Discord to boost
+            </a>
+            <button
+              onClick={() => {
+                setRefused(false);
+                setMessage(null);
+                start(() => router.refresh());
+              }}
+              disabled={pending}
+              className="text-xs text-muted underline underline-offset-2 hover:text-foreground disabled:opacity-50"
+            >
+              {pending ? "Checking…" : "I've joined, check again"}
+            </button>
+          </>
         ) : (
           <button
             onClick={boost}

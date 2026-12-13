@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DiscordSignIn } from "@/components/discord-sign-in";
 import { BOOST_WINDOW_DAYS, FREE_BOOSTS_PER_DAY } from "@/lib/boosts/config";
+import { DISCORD_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -17,7 +18,8 @@ export default function LoginPage() {
         <h1 className="text-2xl font-bold">Sign in to boost servers</h1>
         <p className="mt-2 text-sm text-muted">
           Members get {FREE_BOOSTS_PER_DAY} free boosts every day. Put them all on one server or share them out. Boosts
-          from the last {BOOST_WINDOW_DAYS} days decide the &ldquo;Most boosted&rdquo; ranking.
+          from the last {BOOST_WINDOW_DAYS} days decide the &ldquo;Most boosted&rdquo; ranking. To boost you also need to be in{" "}
+          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">our Discord server</a>.
         </p>
         <div className="mt-6">
           <Suspense fallback={<div className="h-11 rounded-lg bg-[#5865F2]/60" />}>
