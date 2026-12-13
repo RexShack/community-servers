@@ -21,7 +21,7 @@ const sections = [
       <>
         <p>
           {SITE_NAME} is run by {OPERATOR_NAME}, based in the United Kingdom (&ldquo;we&rdquo;, &ldquo;us&rdquo;). These
-          terms apply whenever you use the site, its server pages or its JSON API. By using the site you agree to them.
+          terms apply whenever you use the site or its server pages. By using the site you agree to them.
           If you don&apos;t agree, please don&apos;t use it.
         </p>
         <p>
@@ -103,8 +103,7 @@ const sections = [
           </li>
           <li>attack, overload, probe or disrupt the site, or try to get around its security or rate limits;</li>
           <li>
-            scrape the site or call the JSON API so heavily that it affects the service for others. Reasonable use of the
-            API is welcome; please cache responses and credit {SITE_NAME};
+            scrape the site so heavily that it affects the service for others;
           </li>
           <li>impersonate anyone, or use the site for anything unlawful.</li>
         </ul>
