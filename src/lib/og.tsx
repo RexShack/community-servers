@@ -51,7 +51,7 @@ export function ogImage({
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <img src={LOGO} width={64} height={64} alt="" />
-          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }}>Server Ranks</div>
+          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }}>GGShards</div>
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10, fontSize: 24, color: "#a1a1aa" }}>
             <div style={{ width: 12, height: 12, borderRadius: 6, background: accent }} />
             {eyebrow}

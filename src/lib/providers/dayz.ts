@@ -10,7 +10,7 @@ const LIST_URL = "https://dayzsalauncher.com/api/v1/launcher/servers/dayz";
 const QUERY_URL = "https://dayzsalauncher.com/api/v1/query/";
 
 const HEADERS = {
-  "User-Agent": "ServerRanks/1.0 (+https://ggshard.com)",
+  "User-Agent": "GGShards/1.0 (+https://ggshard.com)",
   Accept: "application/json",
 };
 

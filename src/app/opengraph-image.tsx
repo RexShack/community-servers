@@ -1,7 +1,7 @@
 import { GAMES, GAME_IDS } from "@/lib/games";
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og";
 
-export const alt = "Server Ranks: live rankings of community game servers";
+export const alt = "GGShards: live rankings of community game servers";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

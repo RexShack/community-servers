@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     description: DEFAULT_DESCRIPTION,
     path: "/",
   }),
-  // The home page shows the full title, not "… · Server Ranks".
+  // The home page shows the full title, not "… · GGShards".
   title: { absolute: DEFAULT_TITLE },
 };
 
