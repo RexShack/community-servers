@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   title: {
     default: DEFAULT_TITLE,
-    template: "%s · Server Ranks",
+    template: `%s · ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
   openGraph: { type: "website", siteName: SITE_NAME, title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="flex items-center gap-8">
               <Link href="/" className="flex items-center gap-2.5">
                 <Logo className="h-8 w-8" />
-                <span className="text-[15px] font-semibold tracking-tight">Server Ranks</span>
+                <span className="text-[15px] font-semibold tracking-tight">GGShards</span>
               </Link>
               <div className="hidden sm:block">
                 <Suspense fallback={<SiteNavFallback />}>
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div>
               <div className="flex items-center gap-2.5">
                 <Logo className="h-6 w-6" />
-                <span className="font-semibold tracking-tight">Server Ranks</span>
+                <span className="font-semibold tracking-tight">GGShards</span>
               </div>
               <p className="mt-3 max-w-sm text-muted">
                 Live rankings of community servers, built from the public{" "}

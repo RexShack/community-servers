@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "Server Ranks";
-export const DEFAULT_TITLE = "Server Ranks: top RedM, FiveM, DayZ and 7 Days to Die community servers";
+export const SITE_NAME = "GGShards";
+export const DEFAULT_TITLE = "GGShards: top RedM, FiveM, DayZ and 7 Days to Die community servers";
 export const DEFAULT_DESCRIPTION =
   "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V), DayZ and 7 Days to Die, ordered by players online.";
 
