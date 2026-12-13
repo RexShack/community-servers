@@ -83,10 +83,12 @@ function Lobby({
   total,
   games,
   updated,
+  order = GAME_IDS,
 }: {
   total?: Totals;
   games?: Partial<Record<GameId, Totals>>;
   updated?: React.ReactNode;
+  order?: readonly GameId[];
 }) {
   return (
     <div className="mt-10">
@@ -100,7 +102,7 @@ function Lobby({
         {updated && <span className="text-subtle">{updated}</span>}
       </p>
       <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {GAME_IDS.map((id) => {
+        {order.map((id) => {
           const g = GAMES[id];
           const t = games?.[id];
           return (
@@ -136,6 +138,9 @@ async function Stats() {
   const ok = GAME_IDS.filter((id) => !all[id].error);
   const totals = (players: number, servers: number) => ({ players: formatNumber(players), servers: formatNumber(servers) });
   const games = Object.fromEntries(ok.map((id) => [id, totals(all[id].totals.players, all[id].totals.servers)]));
+  // Busiest game first; games with no data go last.
+  const players = (id: GameId) => (all[id].error ? -1 : all[id].totals.players);
+  const order = [...GAME_IDS].sort((a, b) => players(b) - players(a));
   if (ok.length === 0) return <Lobby games={games} />;
   return (
     <Lobby
@@ -144,6 +149,7 @@ async function Stats() {
         ok.reduce((n, id) => n + all[id].totals.servers, 0),
       )}
       games={games}
+      order={order}
       updated={<UpdatedAgo iso={ok.map((id) => all[id].fetchedAt).sort()[0]} />}
     />
   );
