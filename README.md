@@ -1,4 +1,4 @@
-# GGShards
+# GGShard
 
 Live rankings of community game servers for **RedM** (Red Dead Redemption 2), **FiveM** (GTA V), **DayZ** and **7 Days to Die**.
 

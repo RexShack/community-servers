@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="flex items-center gap-8">
               <Link href="/" className="flex items-center gap-2.5">
                 <Logo className="h-10 w-10" />
-                <span className="text-[15px] font-semibold tracking-tight">GGShards</span>
+                <span className="text-[15px] font-semibold tracking-tight">GGShard</span>
               </Link>
               <div className="hidden sm:block">
                 <Suspense fallback={<SiteNavFallback />}>
@@ -68,7 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div>
               <div className="flex items-center gap-2.5">
                 <Logo className="h-8 w-8" />
-                <span className="font-semibold tracking-tight">GGShards</span>
+                <span className="font-semibold tracking-tight">GGShard</span>
               </div>
               <p className="mt-3 max-w-sm text-muted">
                 Live rankings of community servers, built from the public{" "}
