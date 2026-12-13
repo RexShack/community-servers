@@ -36,7 +36,7 @@ const sections = [
     body: (
       <>
         <p>
-          {SITE_NAME} ranks community game servers for RedM, FiveM, Rust, DayZ and 7 Days to Die. Listings, player counts
+          {SITE_NAME} ranks community game servers for RedM, FiveM, Rust, DayZ, Valheim and 7 Days to Die. Listings, player counts
           and server details come automatically from public sources (the Cfx.re server list, the DZSA Launcher list and
           the Steam Web API) and are refreshed every few minutes.
         </p>
@@ -142,11 +142,11 @@ const sections = [
       <>
         <p>
           {SITE_NAME} is an independent fan project. It is not affiliated with, endorsed by or sponsored by Cfx.re,
-          Rockstar Games, Take-Two Interactive, Facepunch Studios, Bohemia Interactive, the DZSA Launcher, The Fun Pimps, Valve Corporation
+          Rockstar Games, Take-Two Interactive, Facepunch Studios, Iron Gate, Coffee Stain, Bohemia Interactive, the DZSA Launcher, The Fun Pimps, Valve Corporation
           or Discord.
         </p>
         <p>
-          RedM, FiveM, Red Dead Redemption, Grand Theft Auto, Rust, DayZ, 7 Days to Die, Steam and Discord, and their logos,
+          RedM, FiveM, Red Dead Redemption, Grand Theft Auto, Rust, DayZ, Valheim, 7 Days to Die, Steam and Discord, and their logos,
           are trademarks of their respective owners. We use the names only to describe which games and platforms the
           listed servers belong to.
         </p>

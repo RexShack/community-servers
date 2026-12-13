@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Logo className="h-10 w-10" />
                 <span className="font-display text-xl font-bold">GGShard</span>
               </Link>
-              <div className="hidden md:block">
+              <div className="hidden lg:block">
                 <Suspense fallback={<SiteNavFallback />}>
                   <SiteNav />
                 </Suspense>
@@ -58,17 +58,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Join our Discord"
-                className="shard flex items-center gap-2 bg-[#5865F2] px-2.5 py-2 font-display text-sm font-semibold text-white transition hover:bg-[#4752c4] [--cut:8px] lg:px-4"
+                className="shard flex items-center gap-2 bg-[#5865F2] px-2.5 py-2 font-display text-sm font-semibold text-white transition hover:bg-[#4752c4] [--cut:8px] xl:px-4"
               >
                 <DiscordIcon className="h-5 w-5" />
-                <span className="hidden lg:inline">Join our Discord</span>
+                <span className="hidden xl:inline">Join our Discord</span>
               </a>
               <Suspense fallback={<UserMenuFallback />}>
                 <UserMenu />
               </Suspense>
             </div>
           </nav>
-          <div className="border-t border-border px-4 py-1.5 md:hidden">
+          <div className="border-t border-border px-4 py-1.5 lg:hidden">
             <Suspense fallback={<SiteNavFallback />}>
               <SiteNav />
             </Suspense>
@@ -124,7 +124,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <div className="border-t border-border">
             <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
-              Not affiliated with Cfx.re, Rockstar Games, Facepunch Studios, Take-Two Interactive, Bohemia Interactive, DZSA Launcher, The Fun Pimps or Valve. Server names and images belong to
+              Not affiliated with Cfx.re, Rockstar Games, Facepunch Studios, Iron Gate, Coffee Stain, Take-Two Interactive, Bohemia Interactive, DZSA Launcher, The Fun Pimps or Valve. Server names and images belong to
               their owners.
             </p>
           </div>

@@ -106,12 +106,12 @@ function Lobby({
         </span>
         {updated && <span className="text-subtle">{updated}</span>}
       </p>
-      <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {GAME_IDS.map((id) => {
           const g = GAMES[id];
           const t = games?.[id];
           return (
-            <li key={id} className="last:col-span-2 lg:last:col-span-1">
+            <li key={id}>
               <Link
                 href={`/${id}`}
                 className="shard group flex h-full flex-col p-px [--cut:18px]"

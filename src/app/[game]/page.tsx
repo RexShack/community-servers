@@ -65,7 +65,7 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
                 <a href={g.source.url} target="_blank" rel="noopener noreferrer" className="underline decoration-border-strong underline-offset-2 hover:text-foreground">
                   {g.source.name}
                 </a>
-                .
+                .{g.note && ` ${g.note}`}
               </p>
             </div>
             <Suspense fallback={<SummaryFallback />}>
