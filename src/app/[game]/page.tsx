@@ -6,6 +6,7 @@ import { getRanking } from "@/lib/servers";
 import { GAMES, GAME_IDS, isGameId, type GameId } from "@/lib/games";
 import { formatNumber } from "@/lib/format";
 import { ServerTable } from "@/components/server-table";
+import { MiniServerRow } from "@/components/server-row";
 import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
 import { GameInsights } from "@/components/game-insights";
@@ -164,6 +165,16 @@ async function Rankings({
   return (
     <>
       <JsonLd data={list} />
+      {servers.some((s) => s.featured) && (
+        <section className="panel-edge mb-8 overflow-hidden rounded-xl border border-border bg-surface">
+          <h2 className="border-b border-border px-4 py-3 text-sm font-semibold">Featured</h2>
+          <ol>
+            {servers.filter((s) => s.featured).map((s) => (
+              <MiniServerRow key={s.id} server={s} />
+            ))}
+          </ol>
+        </section>
+      )}
       <ServerTable
         servers={servers}
         initialSort={trending ? initialSort : undefined}

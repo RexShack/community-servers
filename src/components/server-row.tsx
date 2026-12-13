@@ -60,6 +60,11 @@ export function ServerRow({ server, allTrends = false }: { server: ServerSummary
                   <DiscordIcon className="h-4 w-4" />
                 </a>
               )}
+              {server.featured && (
+                <span className="relative z-10 shrink-0 rounded bg-accent-2/15 px-1.5 py-0.5 text-[11px] font-medium text-accent-2">
+                  Featured
+                </span>
+              )}
               {server.boosts > 0 && (
                 <span
                   className="relative z-10 inline-flex shrink-0 items-center gap-0.5 rounded bg-accent/15 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-accent"

@@ -53,6 +53,17 @@ export async function boostServer(game: string, id: string): Promise<BoostResult
     return { ok: false, error: "We couldn't check your Discord membership. Try again in a minute." };
   }
 
+  // Members an admin has banned can't boost. If we can't check, don't allow it.
+  const banDb = sql();
+  if (!banDb) return { ok: false, error: "Boosting is unavailable right now." };
+  try {
+    const [ban] = await withTimeout(banDb`select 1 from site_admin.ban where discord_id = ${discord}`);
+    if (ban) return { ok: false, error: "Your account can't boost servers." };
+  } catch (e) {
+    console.error("ban check failed", e);
+    return { ok: false, error: "Something went wrong. Try again." };
+  }
+
   // Only real, listed servers can be boosted.
   const server = await getServer(game, id);
   if (!server) return { ok: false, error: "That server isn't online right now, so it can't be boosted." };

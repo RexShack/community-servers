@@ -108,6 +108,11 @@ const sections = [
           The site shows boost totals for each server (counted over the last {BOOST_WINDOW_DAYS} days). We don&apos;t
           publicly show who boosted which server.
         </p>
+        <p>
+          Site admins can see boost records with the Discord name and ID of the member, so they can deal with abuse. If
+          we ban an account from boosting, we keep its Discord ID and the reason until the ban is lifted, even if the
+          account is deleted.
+        </p>
       </>
     ),
   },

@@ -39,6 +39,22 @@ To boost, a visitor must be signed in with Discord **and** be a member of the GG
 
 Until both are set, nobody can boost.
 
+## Admin area
+
+`/admin` is for admins only (everyone else gets a 404). Sign in with Discord, then use **Admin** in the account menu.
+
+| Page | What it does |
+|---|---|
+| Overview | Member and boost totals, most boosted servers |
+| Boosts and members | Remove boosts, ban or unban people from boosting |
+| Servers | Hide servers from the site, or feature them on their game page |
+| Announcement | Switch a site-wide banner on or off |
+| Admins and log | Who has access, and every admin action. Only the owner can add or remove admins |
+
+The tables are in the `site_admin` schema (`db/admin.sql`, applied as migration `site_admin`). On a new database, run
+that file and change the Discord ID at the bottom to the owner's. Hidden and featured servers and the banner can take up
+to a minute to show for everyone. Hidden servers are still counted in the game's player totals and stats history.
+
 ## SEO
 
 Every page sets its own title, description, canonical URL and Open Graph/Twitter tags through `pageMetadata()` in

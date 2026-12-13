@@ -17,6 +17,8 @@ export type ServerSummary = {
   icon: string | null;
   /** Discord invite the server publishes, when the source has one (RedM and FiveM). */
   discord?: string | null;
+  /** Picked out by an admin. */
+  featured?: boolean;
   /** Member boosts in the last BOOST_WINDOW_DAYS days (0 until merged in by withBoosts). */
   boosts: number;
   game: GameId;

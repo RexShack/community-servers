@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getMember, memberProfile } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/env";
 import { signOut } from "@/app/auth/actions";
+import { getAdmin } from "@/lib/admin/auth";
 
 /** Header sign-in link, or the member's name with a sign-out button. Reads cookies: keep it in Suspense. */
 export async function UserMenu() {
@@ -16,6 +17,7 @@ export async function UserMenu() {
     );
   }
   const { name, avatar } = memberProfile(user);
+  const admin = await getAdmin();
   return (
     <details className="relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-surface-2">
@@ -28,6 +30,11 @@ export async function UserMenu() {
       </summary>
       <div className="absolute right-0 mt-2 w-44 overflow-hidden rounded-lg border border-border bg-surface text-sm shadow-xl">
         <p className="truncate border-b border-border px-3 py-2 text-xs text-muted">Signed in as {name}</p>
+        {admin && (
+          <Link href="/admin" prefetch={false} className="block px-3 py-2 text-muted hover:bg-surface-2 hover:text-foreground">
+            Admin
+          </Link>
+        )}
         <form action={signOut}>
           <input type="hidden" name="next" value="/" />
           <button className="w-full px-3 py-2 text-left text-muted hover:bg-surface-2 hover:text-foreground">Sign out</button>

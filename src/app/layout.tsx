@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DiscordIcon } from "@/components/discord-icon";
 import { Logo } from "@/components/logo";
+import { AnnouncementBanner } from "@/components/announcement-banner";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { UserMenu, UserMenuFallback } from "@/components/user-menu";
 import { GAMES, GAME_IDS, SOURCES } from "@/lib/games";
@@ -74,6 +75,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </div>
         </header>
+        <Suspense fallback={null}>
+          <AnnouncementBanner />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <footer className="mt-16 border-t border-border bg-surface/50">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
