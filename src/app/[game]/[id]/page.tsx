@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getRanking, getServer, TOP_N } from "@/lib/servers";
@@ -10,6 +9,7 @@ import { ServerIcon } from "@/components/server-icon";
 import { CopyButton } from "@/components/copy-button";
 import { ServerHistory } from "@/components/server-history";
 import { BoostPanel, BoostPanelFallback } from "@/components/boost-panel";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, clip, pageMetadata } from "@/lib/site";
 
@@ -77,13 +77,9 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
   return (
     <article>
       <JsonLd data={structured} />
-      <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link href="/" className="hover:text-foreground">Overview</Link>
-        <span className="mx-2 text-subtle">/</span>
-        <Link href={`/${server.game}`} className="hover:text-foreground">{game.name}</Link>
-        <span className="mx-2 text-subtle">/</span>
-        <span className="text-foreground">{server.name}</span>
-      </nav>
+      <Breadcrumbs
+        items={[{ name: "Overview", href: "/" }, { name: game.name, href: `/${server.game}` }, { name: server.name }]}
+      />
 
       <div className="panel-edge mt-5 overflow-hidden rounded-xl border border-border bg-surface">
         {server.banner ? (

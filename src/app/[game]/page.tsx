@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -12,6 +11,7 @@ import { UpdatedAgo } from "@/components/updated-ago";
 import { GameInsights } from "@/components/game-insights";
 import { getRanksDayAgo, getTrending } from "@/lib/stats/queries";
 import { getBoostCounts } from "@/lib/boosts/queries";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, pageMetadata } from "@/lib/site";
 
@@ -49,11 +49,7 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
       <section className="relative overflow-hidden border-b border-border">
         <div className="hero-shards pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <nav aria-label="Breadcrumb" className="text-sm text-muted">
-            <Link href="/" className="hover:text-foreground">Overview</Link>
-            <span className="mx-2 text-subtle">/</span>
-            <span className="text-foreground">{g.name}</span>
-          </nav>
+          <Breadcrumbs items={[{ name: "Overview", href: "/" }, { name: g.name }]} />
           <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
             <div>
               <div className="flex items-center gap-3">
