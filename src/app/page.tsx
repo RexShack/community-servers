@@ -51,13 +51,10 @@ export default function Home() {
       <section className="relative overflow-hidden border-b border-border">
         <div className="hero-shards pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pt-16">
-          <h1 className="max-w-3xl text-4xl font-bold leading-[1.08] sm:text-6xl">
-            The most played {listOf(GAME_IDS.map((id) => GAMES[id].name))} community servers
+          <h1 className="text-4xl font-bold leading-[1.08] sm:text-6xl">
+            Find a server <span className="text-accent-2">worth joining</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted">
-            Compare communities by who&apos;s actually online. Search by name, tag, map or language, then jump
-            straight into the game.
-          </p>
+          <p className="mt-4 text-lg text-muted">Community servers, ranked by who&apos;s actually online.</p>
           <Suspense fallback={<Lobby />}>
             <Stats />
           </Suspense>
@@ -77,10 +74,6 @@ export default function Home() {
       </div>
     </>
   );
-}
-
-function listOf(names: string[]) {
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
 }
 
 type Totals = { players: string; servers: string };
