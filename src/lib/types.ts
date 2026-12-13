@@ -23,6 +23,11 @@ export type ServerSummary = {
    * wasn't ranked then (new entry); undefined = no history to compare with.
    */
   rankChange?: number | null;
+  /**
+   * Set when the server is trending: growth in average players (0.4 = +40%) and its place in the
+   * game's trending list (1 = fastest growing). undefined = not trending or no history.
+   */
+  trending?: { change: number; place: number };
 };
 
 export type GameRanking = {

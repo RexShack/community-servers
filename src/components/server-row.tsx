@@ -6,6 +6,7 @@ import { ServerIcon } from "./server-icon";
 import { PlayerBar } from "./player-bar";
 import { RankBadge } from "./rank-badge";
 import { BoostIcon } from "./boost-button";
+import { TrendUp } from "./trending-list";
 
 export const ROW_GRID =
   "grid grid-cols-[2.25rem_minmax(0,1fr)_7rem] sm:grid-cols-[2.75rem_minmax(0,1fr)_9rem] md:grid-cols-[2.75rem_minmax(0,1fr)_7rem_9rem] lg:grid-cols-[2.75rem_minmax(0,1fr)_13rem_7rem_9.5rem] items-center gap-x-3 sm:gap-x-4";
@@ -22,7 +23,10 @@ export function TableHeader() {
   );
 }
 
-export function ServerRow({ server }: { server: ServerSummary }) {
+/** Rows get the trending badge only for the top few, so it stays meaningful (all of them when sorted by trend). */
+export const TREND_BADGE_PLACES = 10;
+
+export function ServerRow({ server, allTrends = false }: { server: ServerSummary; allTrends?: boolean }) {
   const game = GAMES[server.game];
   const lang = langName(langOf(server.locale));
   return (
@@ -47,6 +51,14 @@ export function ServerRow({ server }: { server: ServerSummary }) {
                 >
                   <BoostIcon className="h-3 w-3" />
                   {server.boosts}
+                </span>
+              )}
+              {server.trending && (allTrends || server.trending.place <= TREND_BADGE_PLACES) && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-0.5 rounded bg-live/15 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-live"
+                  title={`Trending: average players up ${Math.round(server.trending.change * 100)}%`}
+                >
+                  <TrendUp />+{Math.round(server.trending.change * 100)}%
                 </span>
               )}
             </span>

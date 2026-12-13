@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getAllRankings, getRanking } from "@/lib/servers";
 import { GAMES, GAME_IDS, SOURCES, type GameId } from "@/lib/games";
@@ -8,6 +9,8 @@ import { MiniServerRow } from "@/components/server-row";
 import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
 import { JsonLd } from "@/components/json-ld";
+import { TrendingList, TrendUp, trendingRows } from "@/components/trending-list";
+import { getTrending } from "@/lib/stats/queries";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, absoluteUrl, pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -79,6 +82,10 @@ export default function Home() {
           </Suspense>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <TrendingNow />
+      </Suspense>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 md:grid-cols-2">
         {GAME_IDS.map((id) => (
@@ -171,6 +178,48 @@ async function TopList({ game: id }: { game: GameId }) {
           <MiniServerRow key={s.id} server={s} />
         ))}
       </ol>
+    </section>
+  );
+}
+
+/** The fastest growing servers in each game. Left out until there's enough history. */
+async function TrendingNow() {
+  // Stats are read per request, never while prerendering at build time.
+  await connection();
+  const games = await Promise.all(
+    GAME_IDS.map(async (id) => {
+      const [trending, ranking] = await Promise.all([getTrending(id), getRanking(id)]);
+      return { id, trending, rows: trendingRows(trending?.servers, ranking.servers, 3) };
+    }),
+  );
+  const shown = games.filter((g) => g.rows.length > 0);
+  if (shown.length === 0) return null;
+  const t = shown[0].trending!;
+  return (
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <div className="flex items-center gap-2">
+        <TrendUp className="h-5 w-5 text-live" />
+        <h2 className="text-xl font-semibold tracking-tight">Trending now</h2>
+      </div>
+      <p className="mt-1 text-sm text-muted">
+        Servers growing fastest in each game, by average players over the last {t.window} vs {t.versus}.
+      </p>
+      <div className="mt-5 grid gap-6 md:grid-cols-2">
+        {shown.map(({ id, rows }) => (
+          <div key={id} className="overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
+              <div className="flex items-center gap-2.5">
+                <span className="h-5 w-1 rounded-full" style={{ background: GAMES[id].accent }} />
+                <h3 className="text-sm font-semibold">{GAMES[id].name}</h3>
+              </div>
+              <Link href={`/${id}?sort=trending`} className="text-xs text-muted hover:text-foreground">
+                All trending →
+              </Link>
+            </div>
+            <TrendingList rows={rows} />
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

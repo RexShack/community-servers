@@ -5,20 +5,31 @@ import type { ServerSummary } from "@/lib/servers";
 import { langName, langOf } from "@/lib/format";
 import { ServerRow, TableHeader } from "./server-row";
 
-type Sort = "players" | "fill" | "boosts";
+export type Sort = "players" | "trending" | "fill" | "boosts";
 const PAGE = 50;
 
 const SORTS: [Sort, string][] = [
   ["players", "Most players"],
+  ["trending", "Trending"],
   ["fill", "Fullest"],
   ["boosts", "Most boosted"],
 ];
 
-export function ServerTable({ servers }: { servers: ServerSummary[] }) {
+export function ServerTable({
+  servers,
+  trendingNote = null,
+  initialSort = "players",
+}: {
+  servers: ServerSummary[];
+  initialSort?: Sort;
+  /** How growth is measured, e.g. "average players, last 6 hours vs …". null hides the Trending sort. */
+  trendingNote?: string | null;
+}) {
+  const sorts = trendingNote ? SORTS : SORTS.filter(([v]) => v !== "trending");
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const [lang, setLang] = useState("");
-  const [sort, setSort] = useState<Sort>("players");
+  const [sort, setSort] = useState<Sort>(initialSort);
   const [limit, setLimit] = useState(PAGE);
   const q = useDeferredValue(query.trim().toLowerCase());
 
@@ -58,6 +69,9 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
     if (sort === "fill") {
       const fill = (s: ServerSummary) => (s.maxPlayers > 0 ? s.players / s.maxPlayers : 0);
       list = [...list].sort((a, b) => fill(b) - fill(a) || b.players - a.players);
+    } else if (sort === "trending") {
+      // Only servers that are trending, fastest growing first.
+      list = list.filter((s) => s.trending).sort((a, b) => a.trending!.place - b.trending!.place);
     } else if (sort === "boosts") {
       list = [...list].sort((a, b) => b.boosts - a.boosts || b.players - a.players);
     }
@@ -105,10 +119,13 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
             </select>
           )}
           <div className="flex h-10 shrink-0 items-center gap-0.5 rounded-lg border border-border bg-surface p-1 text-sm [&>button]:flex-1 sm:[&>button]:flex-none">
-            {SORTS.map(([value, label]) => (
+            {sorts.map(([value, label]) => (
               <button
                 key={value}
-                onClick={() => setSort(value)}
+                onClick={() => {
+                  setSort(value);
+                  reset();
+                }}
                 className={`h-full whitespace-nowrap rounded-md px-3 transition-colors ${
                   sort === value ? "bg-surface-3 text-foreground" : "text-muted hover:text-foreground"
                 }`}
@@ -145,7 +162,11 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
       <div className="mt-5 overflow-hidden rounded-xl border border-border bg-surface">
         <div className="flex items-center justify-between border-b border-border px-4 py-3 text-sm">
           <span className="text-muted">
-            {hasFilters ? (
+            {sort === "trending" && !hasFilters ? (
+              <>
+                <span className="text-foreground">{filtered.length}</span> trending servers by growth in {trendingNote}
+              </>
+            ) : hasFilters ? (
               <>
                 <span className="text-foreground">{filtered.length}</span> of {servers.length} servers
               </>
@@ -169,11 +190,13 @@ export function ServerTable({ servers }: { servers: ServerSummary[] }) {
         </div>
         <TableHeader />
         {filtered.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted">No servers match those filters.</p>
+          <p className="py-16 text-center text-sm text-muted">
+            {sort === "trending" ? "No trending servers match right now." : "No servers match those filters."}
+          </p>
         ) : (
           <ol>
             {filtered.slice(0, limit).map((s) => (
-              <ServerRow key={s.id} server={s} />
+              <ServerRow key={s.id} server={s} allTrends={sort === "trending"} />
             ))}
           </ol>
         )}
