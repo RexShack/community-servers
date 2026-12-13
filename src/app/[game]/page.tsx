@@ -10,7 +10,7 @@ import { ServerTable } from "@/components/server-table";
 import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
 import { GameInsights } from "@/components/game-insights";
-import { getRanksDayAgo } from "@/lib/stats/queries";
+import { getRanksDayAgo, getTrending } from "@/lib/stats/queries";
 import { getBoostCounts } from "@/lib/boosts/queries";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, pageMetadata } from "@/lib/site";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/[game]">): Promis
   });
 }
 
-export default async function GamePage({ params }: PageProps<"/[game]">) {
+export default async function GamePage({ params, searchParams }: PageProps<"/[game]">) {
   const { game } = await params;
   if (!isGameId(game)) notFound();
   const g = GAMES[game];
@@ -78,7 +78,7 @@ export default async function GamePage({ params }: PageProps<"/[game]">) {
           <GameInsights game={game} />
         </Suspense>
         <Suspense fallback={<ListSkeleton rows={12} />}>
-          <Rankings game={game} />
+          <Rankings game={game} searchParams={searchParams} />
         </Suspense>
       </div>
     </>
@@ -123,17 +123,34 @@ async function Summary({ game }: { game: GameId }) {
   );
 }
 
-async function Rankings({ game }: { game: GameId }) {
+async function Rankings({
+  game,
+  searchParams,
+}: {
+  game: GameId;
+  searchParams: PageProps<"/[game]">["searchParams"];
+}) {
   // Rank movement needs the database, which is only read per request, never at build time.
   await connection();
-  const [data, before, boosts] = await Promise.all([getRanking(game), getRanksDayAgo(game), getBoostCounts(game)]);
+  // ?sort=trending (linked from the home page's "Trending now") opens the table on that sort.
+  const initialSort = (await searchParams).sort === "trending" ? "trending" : undefined;
+  const [data, before, boosts, trending] = await Promise.all([
+    getRanking(game),
+    getRanksDayAgo(game),
+    getBoostCounts(game),
+    getTrending(game),
+  ]);
   if (data.error) return <DataError source={GAMES[game].source.name} message={data.error} />;
   // Movement since yesterday, when there's a day of history to compare with.
   const ranked = before
     ? data.servers.map((s) => ({ ...s, rankChange: before[s.id] ? before[s.id] - s.rank : null }))
     : data.servers;
   // Member boosts, for the "Most boosted" sort and the badge on each row.
-  const servers = ranked.map((s) => ({ ...s, boosts: boosts[s.id] ?? 0 }));
+  // Trending growth, for the "Trending" sort and the badge on each row.
+  const trend = new Map(
+    (trending?.servers ?? []).map((t, i) => [t.id, { change: t.change, place: i + 1 }] as const),
+  );
+  const servers = ranked.map((s) => ({ ...s, boosts: boosts[s.id] ?? 0, trending: trend.get(s.id) }));
   const list = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -150,7 +167,11 @@ async function Rankings({ game }: { game: GameId }) {
   return (
     <>
       <JsonLd data={list} />
-      <ServerTable servers={servers} />
+      <ServerTable
+        servers={servers}
+        initialSort={trending ? initialSort : undefined}
+        trendingNote={trending ? `average players, last ${trending.window} vs ${trending.versus}` : null}
+      />
     </>
   );
 }

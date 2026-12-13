@@ -143,11 +143,24 @@ export async function getRanksDayAgo(game: GameId): Promise<Record<string, numbe
 
 export type Trending = { id: string; avgNow: number; avgBefore: number; change: number };
 
+export type TrendingResult = {
+  /** "6 hours" */
+  window: string;
+  /** What the window is compared with, e.g. "the same time yesterday". */
+  versus: string;
+  /** Fastest growing first. */
+  servers: Trending[];
+};
+
+const TREND_HOURS = 6;
+
 /**
- * Servers whose average players over the last 24 hours grew the most compared with the 24 hours
- * before. Needs about two days of history; until then it falls back to the last 6 vs previous 6 hours.
+ * Servers whose average players over the last 6 hours grew the most. Once there's a day and a bit of
+ * history it compares with the same 6 hours yesterday, so a server isn't "trending" just because
+ * its players' evening has started. Before that it falls back to the 6 hours before. null until
+ * there are about 11 hours of history.
  */
-export async function getTrending(game: GameId, limit = 6): Promise<{ window: string; servers: Trending[] } | null> {
+export async function getTrending(game: GameId, limit = 50): Promise<TrendingResult | null> {
   "use cache";
   cacheStats();
   const db = sql();
@@ -155,22 +168,25 @@ export async function getTrending(game: GameId, limit = 6): Promise<{ window: st
   try {
     return await withTimeout(
       (async () => {
+        const w = TREND_HOURS;
         const [span] = await db<{ hours: number }[]>`
           select extract(epoch from now() - min(taken_at)) / 3600 as hours from stats.snapshot where game = ${game}`;
         const hours = Number(span?.hours ?? 0);
-        const w = hours >= 47 ? 24 : hours >= 11 ? 6 : 0;
-        if (!w) return null;
+        // How far back the comparison window ends: a day ago when we have it, else right before.
+        const back = hours >= 24 + w ? 24 : hours >= 2 * w - 1 ? w : 0;
+        if (!back) return null;
+        // hourly rows are stamped with the start of the hour; the current (partial) hour counts.
         const rows = await db<{ ext_id: string; cur: number; prev: number }[]>`
           with h as (
             select h.server_id, h.hour, h.avg_players from stats.hourly h
             join stats.server s on s.id = h.server_id
-            where s.game = ${game} and h.hour > now() - make_interval(hours => ${2 * w + 1})
+            where s.game = ${game} and h.hour > now() - make_interval(hours => ${back + w + 1})
           ), cur as (
             select server_id, avg(coalesce(avg_players, 0)) as v from h
             where hour > now() - make_interval(hours => ${w + 1}) group by 1
           ), prev as (
             select server_id, avg(coalesce(avg_players, 0)) as v from h
-            where hour <= now() - make_interval(hours => ${w + 1}) group by 1
+            where hour <= now() - make_interval(hours => ${back + 1}) group by 1
           )
           select s.ext_id, cur.v as cur, prev.v as prev
           from cur join prev using (server_id) join stats.server s on s.id = cur.server_id
@@ -178,7 +194,8 @@ export async function getTrending(game: GameId, limit = 6): Promise<{ window: st
           order by (cur.v - prev.v) / greatest(prev.v, 10) desc
           limit ${limit}`;
         return {
-          window: w === 24 ? "24 hours" : "6 hours",
+          window: `${w} hours`,
+          versus: back === 24 ? "the same time yesterday" : `the ${w} hours before`,
           servers: rows.map((r) => ({
             id: r.ext_id,
             avgNow: Number(r.cur),
