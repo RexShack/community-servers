@@ -6,7 +6,6 @@ Live rankings of community game servers for **RedM** (Red Dead Redemption 2), **
 - Full ranking per game (`/redm`, `/fivem`, `/dayz`, `/7dtd`) with search, tag and language filters, and sorting
 - A page per server (`/<game>/<id>`) with connect details, players, tags and resources or mods.
   Old `/server/<cfx join code>` links redirect to the new address.
-- JSON API at `/api/servers` (all games) or `/api/servers?game=redm|fivem|dayz|7dtd`
 
 7 Days to Die needs a free Steam Web API key in `STEAM_API_KEY` (get one at https://steamcommunity.com/dev/apikey); without it that game shows as unavailable and the rest works. Stats history needs the Supabase database (`POSTGRES_URL`). Each source is cached with `"use cache"` for a few minutes.
 

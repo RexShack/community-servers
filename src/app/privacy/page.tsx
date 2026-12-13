@@ -33,7 +33,7 @@ const sections = [
     title: "When you browse the site",
     body: (
       <>
-        <p>You can use the rankings, server pages and JSON API without an account. When you do:</p>
+        <p>You can use the rankings and server pages without an account. When you do:</p>
         <ul>
           <li>
             <strong>Hosting logs.</strong> Our host, Vercel, processes technical request data such as your IP address,

@@ -51,9 +51,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <Link href="/api/servers" prefetch={false} className="hidden text-sm text-muted hover:text-foreground md:block">
-                JSON API
-              </Link>
               <Suspense fallback={<UserMenuFallback />}>
                 <UserMenu />
               </Suspense>
@@ -67,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="flex-1">{children}</main>
         <footer className="mt-16 border-t border-border">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr_1fr] sm:px-6">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
             <div>
               <div className="flex items-center gap-2.5">
                 <Logo className="h-6 w-6" />
@@ -94,12 +91,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     <Link href={`/${id}`} className="hover:text-foreground">{GAMES[id].name} servers</Link>
                   </li>
                 ))}
-              </ul>
-            </div>
-            <div>
-              <p className="font-medium">Developers</p>
-              <ul className="mt-3 space-y-2 text-muted">
-                <li><Link href="/api/servers" prefetch={false} className="hover:text-foreground">JSON API</Link></li>
               </ul>
             </div>
             <div>
