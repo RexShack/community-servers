@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getAllRankings, getRanking } from "@/lib/servers";
-import { GAMES, GAME_IDS, SOURCES, type GameId } from "@/lib/games";
+import { GAMES, GAME_IDS, type GameId } from "@/lib/games";
 import { formatNumber } from "@/lib/format";
 import { MiniServerRow } from "@/components/server-row";
 import { DataError, ListSkeleton } from "@/components/data-error";
@@ -49,35 +49,16 @@ export default function Home() {
     <>
       <JsonLd data={STRUCTURED_DATA} />
       <section className="relative overflow-hidden border-b border-border">
-        <div className="bg-grid pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-16 sm:px-6 sm:pt-20">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs text-muted">
-            <span className="live-dot h-1.5 w-1.5 rounded-full bg-live" />
-            Live player counts from {SOURCES.map((s) => s.name).join(" and ")}
-          </span>
-          <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+        <div className="hero-shards pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pt-16">
+          <h1 className="max-w-3xl text-4xl font-bold leading-[1.08] sm:text-6xl">
             The most played {listOf(GAME_IDS.map((id) => GAMES[id].name))} community servers
           </h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted">
+          <p className="mt-5 max-w-xl text-lg text-muted">
             Compare communities by who&apos;s actually online. Search by name, tag, map or language, then jump
             straight into the game.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {GAME_IDS.map((id, i) => (
-              <Link
-                key={id}
-                href={`/${id}`}
-                className={
-                  i === 0
-                    ? "rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-background transition hover:bg-white"
-                    : "rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium transition hover:bg-surface-2"
-                }
-              >
-                Browse {GAMES[id].name} servers
-              </Link>
-            ))}
-          </div>
-          <Suspense fallback={<StatsFallback />}>
+          <Suspense fallback={<Lobby />}>
             <Stats />
           </Suspense>
         </div>
@@ -102,56 +83,76 @@ function listOf(names: string[]) {
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
 }
 
-function StatCard({ label, value, hint }: { label: string; value: string; hint?: React.ReactNode }) {
+type Totals = { players: string; servers: string };
+
+/** Live totals, then one card per game that leads to its ranking. */
+function Lobby({
+  total,
+  games,
+  updated,
+}: {
+  total?: Totals;
+  games?: Partial<Record<GameId, Totals>>;
+  updated?: React.ReactNode;
+}) {
   return (
-    <div className="bg-surface px-5 py-4">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{value}</p>
-      {hint && <p className="mt-1 text-xs text-subtle">{hint}</p>}
+    <div className="mt-10">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+        <span className="live-dot h-2 w-2 rounded-full bg-live" />
+        <span>
+          <strong className="font-display text-base font-bold tabular-nums text-foreground">{total?.players ?? "—"}</strong> players
+          on <strong className="font-display text-base font-bold tabular-nums text-foreground">{total?.servers ?? "—"}</strong> servers
+          right now
+        </span>
+        {updated && <span className="text-subtle">{updated}</span>}
+      </p>
+      <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {GAME_IDS.map((id) => {
+          const g = GAMES[id];
+          const t = games?.[id];
+          return (
+            <li key={id}>
+              <Link
+                href={`/${id}`}
+                className="shard group flex h-full flex-col p-px [--cut:18px]"
+                style={{ background: `linear-gradient(160deg, ${g.accent}, var(--border) 55%)` }}
+              >
+                <span
+                  className="shard flex flex-1 flex-col p-4 transition-[filter] [--cut:17px] group-hover:brightness-125 sm:p-5"
+                  style={{ background: `linear-gradient(170deg, color-mix(in srgb, ${g.accent} 20%, var(--surface)), var(--surface) 65%)` }}
+                >
+                  <span className="font-display text-lg font-bold">{g.name}</span>
+                  <span className="mt-4 font-display text-3xl font-bold tabular-nums sm:text-4xl">{t?.players ?? "—"}</span>
+                  <span className="text-xs text-muted">players online</span>
+                  <span className="mt-4 flex flex-wrap justify-between gap-x-2 border-t border-border pt-3 text-xs">
+                    <span className="text-muted">{t ? `${t.servers} servers` : games ? "Unavailable" : "Loading"}</span>
+                    <span className="font-display font-semibold text-accent-2">View ranking</span>
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
-  );
-}
-
-function StatsGrid({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
-      {children}
-    </div>
-  );
-}
-
-const STAT_LABELS = ["Players online", "Servers online", ...GAME_IDS.map((id) => `${GAMES[id].name} players`)];
-
-function StatsFallback() {
-  return (
-    <StatsGrid>
-      {STAT_LABELS.map((l) => (
-        <StatCard key={l} label={l} value="—" />
-      ))}
-    </StatsGrid>
   );
 }
 
 async function Stats() {
   const all = await getAllRankings();
   const ok = GAME_IDS.filter((id) => !all[id].error);
-  if (ok.length === 0) return <StatsFallback />;
-  const players = ok.reduce((n, id) => n + all[id].totals.players, 0);
-  const servers = ok.reduce((n, id) => n + all[id].totals.servers, 0);
-  const fetchedAt = ok.map((id) => all[id].fetchedAt).sort()[0];
+  const totals = (players: number, servers: number) => ({ players: formatNumber(players), servers: formatNumber(servers) });
+  const games = Object.fromEntries(ok.map((id) => [id, totals(all[id].totals.players, all[id].totals.servers)]));
+  if (ok.length === 0) return <Lobby games={games} />;
   return (
-    <StatsGrid>
-      <StatCard label="Players online" value={formatNumber(players)} hint={<UpdatedAgo iso={fetchedAt} />} />
-      <StatCard label="Servers online" value={formatNumber(servers)} hint={`Across ${ok.length} games`} />
-      {GAME_IDS.map((id) => (
-        <StatCard
-          key={id}
-          label={`${GAMES[id].name} players`}
-          value={all[id].error ? "—" : formatNumber(all[id].totals.players)}
-          hint={all[id].error ? "Unavailable" : `${formatNumber(all[id].totals.servers)} servers`}
-        />
-      ))}
-    </StatsGrid>
+    <Lobby
+      total={totals(
+        ok.reduce((n, id) => n + all[id].totals.players, 0),
+        ok.reduce((n, id) => n + all[id].totals.servers, 0),
+      )}
+      games={games}
+      updated={<UpdatedAgo iso={ok.map((id) => all[id].fetchedAt).sort()[0]} />}
+    />
   );
 }
 
@@ -160,12 +161,12 @@ async function TopList({ game: id }: { game: GameId }) {
   const game = GAMES[id];
   if (data.error) return <DataError source={game.source.name} message={data.error} />;
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-surface">
+    <section className="panel-edge overflow-hidden rounded-xl border border-border bg-surface" style={{ "--edge": game.accent } as React.CSSProperties}>
       <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-4">
         <div className="flex items-center gap-3">
           <span className="h-8 w-1 rounded-full" style={{ background: game.accent }} />
           <div>
-            <h2 className="font-semibold tracking-tight">Top {game.name} servers</h2>
+            <h2 className="text-lg font-bold">Top {game.name} servers</h2>
             <p className="text-xs text-muted">{game.title}</p>
           </div>
         </div>
@@ -199,14 +200,14 @@ async function TrendingNow() {
     <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <div className="flex items-center gap-2">
         <TrendUp className="h-5 w-5 text-live" />
-        <h2 className="text-xl font-semibold tracking-tight">Trending now</h2>
+        <h2 className="text-2xl font-bold">Trending now</h2>
       </div>
       <p className="mt-1 text-sm text-muted">
         Servers growing fastest in each game, by average players over the last {t.window} vs {t.versus}.
       </p>
       <div className="mt-5 grid gap-6 md:grid-cols-2">
         {shown.map(({ id, rows }) => (
-          <div key={id} className="overflow-hidden rounded-xl border border-border bg-surface">
+          <div key={id} className="panel-edge overflow-hidden rounded-xl border border-border bg-surface" style={{ "--edge": GAMES[id].accent } as React.CSSProperties}>
             <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
               <div className="flex items-center gap-2.5">
                 <span className="h-5 w-1 rounded-full" style={{ background: GAMES[id].accent }} />

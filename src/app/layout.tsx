@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Chakra_Petch, Inter, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Logo } from "@/components/logo";
@@ -12,6 +12,7 @@ import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, INDEXABLE, SITE_NAME, SITE_URL } fr
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const chakra = Chakra_Petch({ variable: "--font-chakra", subsets: ["latin"], weight: ["500", "600", "700"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -29,20 +30,20 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0c0e",
+  themeColor: "#090a17",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${chakra.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
-        <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
-          <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+        <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-md after:block after:h-px after:bg-linear-to-r after:from-accent after:via-accent-2/50 after:to-border">
+          <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:h-16 sm:px-6">
             <div className="flex items-center gap-8">
               <Link href="/" className="flex items-center gap-2.5">
                 <Logo className="h-10 w-10" />
-                <span className="text-[15px] font-semibold tracking-tight">GGShard</span>
+                <span className="font-display text-xl font-bold">GGShard</span>
               </Link>
               <div className="hidden sm:block">
                 <Suspense fallback={<SiteNavFallback />}>
@@ -63,12 +64,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="mt-16 border-t border-border">
+        <footer className="mt-16 border-t border-border bg-surface/50">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
             <div>
               <div className="flex items-center gap-2.5">
                 <Logo className="h-8 w-8" />
-                <span className="font-semibold tracking-tight">GGShard</span>
+                <span className="font-display text-lg font-bold">GGShard</span>
               </div>
               <p className="mt-3 max-w-sm text-muted">
                 Live rankings of community servers, built from the public{" "}
@@ -84,7 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </p>
             </div>
             <div>
-              <p className="font-medium">Rankings</p>
+              <p className="font-display font-semibold">Rankings</p>
               <ul className="mt-3 space-y-2 text-muted">
                 {GAME_IDS.map((id) => (
                   <li key={id}>
@@ -94,7 +95,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </ul>
             </div>
             <div>
-              <p className="font-medium">Legal</p>
+              <p className="font-display font-semibold">Legal</p>
               <ul className="mt-3 space-y-2 text-muted">
                 <li><Link href="/terms" className="hover:text-foreground">Terms of Service</Link></li>
                 <li><Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link></li>

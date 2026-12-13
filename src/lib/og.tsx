@@ -7,8 +7,8 @@ import { ImageResponse } from "next/og";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-const BG = "#0b0c0e";
-const SITE_ACCENT = "#e8833a";
+const BG = "#090a17";
+const SITE_ACCENT = "#9d6cff";
 const LOGO = `data:image/png;base64,${readFileSync(join(process.cwd(), "src/assets/logo-og.png")).toString("base64")}`;
 
 type Stat = { label: string; value: string };

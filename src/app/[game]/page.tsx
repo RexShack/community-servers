@@ -46,8 +46,9 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
   return (
     <>
       <JsonLd data={breadcrumbs} />
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="hero-shards pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <nav aria-label="Breadcrumb" className="text-sm text-muted">
             <Link href="/" className="hover:text-foreground">Overview</Link>
             <span className="mx-2 text-subtle">/</span>
@@ -56,8 +57,8 @@ export default async function GamePage({ params, searchParams }: PageProps<"/[ga
           <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
             <div>
               <div className="flex items-center gap-3">
-                <span className="h-9 w-1 rounded-full" style={{ background: g.accent }} />
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Top {g.name} servers</h1>
+                <span className="h-10 w-2 -skew-x-12" style={{ background: g.accent }} />
+                <h1 className="text-3xl font-bold sm:text-5xl">Top {g.name} servers</h1>
               </div>
               <p className="mt-2 text-muted">
                 {g.title} community servers, ranked by players online. Data from{" "}
@@ -91,11 +92,11 @@ function SummaryFallback() {
     <dl className="flex gap-8 text-sm">
       <div>
         <dt className="text-muted">Players</dt>
-        <dd className="mt-0.5 text-xl font-semibold tabular-nums">—</dd>
+        <dd className="mt-0.5 font-display text-2xl font-bold tabular-nums">—</dd>
       </div>
       <div>
         <dt className="text-muted">Servers</dt>
-        <dd className="mt-0.5 text-xl font-semibold tabular-nums">—</dd>
+        <dd className="mt-0.5 font-display text-2xl font-bold tabular-nums">—</dd>
       </div>
     </dl>
   );
@@ -109,11 +110,11 @@ async function Summary({ game }: { game: GameId }) {
     <dl className="flex gap-8 text-sm">
       <div>
         <dt className="text-muted">Players</dt>
-        <dd className="mt-0.5 text-xl font-semibold tabular-nums">{formatNumber(t.players)}</dd>
+        <dd className="mt-0.5 font-display text-2xl font-bold tabular-nums">{formatNumber(t.players)}</dd>
       </div>
       <div>
         <dt className="text-muted">Servers</dt>
-        <dd className="mt-0.5 text-xl font-semibold tabular-nums">{formatNumber(t.servers)}</dd>
+        <dd className="mt-0.5 font-display text-2xl font-bold tabular-nums">{formatNumber(t.servers)}</dd>
       </div>
       <div className="hidden sm:block">
         <dt className="text-muted">Status</dt>

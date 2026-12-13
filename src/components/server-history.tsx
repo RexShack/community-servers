@@ -42,7 +42,7 @@ export async function ServerHistory({ game, id, rank }: { game: GameId; id: stri
   return (
     <section className="mt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight">History</h2>
+        <h2 className="text-2xl font-bold">History</h2>
         <p className="text-xs text-subtle">
           Sampled every 15 minutes · tracked since <LocalTime iso={stats.trackedSince} />
         </p>
@@ -100,7 +100,7 @@ function Tile({ label, value, hint, tone }: { label: string; value: string; hint
     <div className="bg-surface px-5 py-4">
       <p className="text-xs text-muted">{label}</p>
       <p
-        className={`mt-1 text-2xl font-semibold tabular-nums tracking-tight ${tone === "up" ? "text-live" : tone === "down" ? "text-[#f87171]" : ""}`}
+        className={`mt-1 font-display text-3xl font-bold tabular-nums ${tone === "up" ? "text-live" : tone === "down" ? "text-[#f87171]" : ""}`}
       >
         {value}
       </p>

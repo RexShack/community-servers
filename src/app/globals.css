@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0c0e;
-  --surface: #121418;
-  --surface-2: #181b20;
-  --surface-3: #1f232a;
-  --border: #23272e;
-  --border-strong: #2f343c;
-  --foreground: #ecedef;
-  --muted: #8b919a;
-  --subtle: #5f656e;
-  --accent: #e8833a;
-  --redm: #d4583a;
-  --fivem: #f2a93b;
-  --live: #3ccf7a;
+  /* Palette drawn from the GG Shard crystal: indigo ink, violet and cyan. */
+  --background: #090a17;
+  --surface: #101228;
+  --surface-2: #171a36;
+  --surface-3: #222650;
+  --border: #252a50;
+  --border-strong: #3b4178;
+  --foreground: #eceefc;
+  --muted: #9aa0c8;
+  --subtle: #737aa8;
+  --accent: #9d6cff;
+  --accent-2: #3fd0f5;
+  --live: #3ce6a0;
 }
 
 @theme inline {
@@ -27,11 +27,16 @@
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
   --color-accent: var(--accent);
-  --color-redm: var(--redm);
-  --color-fivem: var(--fivem);
+  --color-accent-2: var(--accent-2);
   --color-live: var(--live);
   --font-sans: var(--font-inter);
+  --font-display: var(--font-chakra);
   --font-mono: var(--font-geist-mono);
+  /* Hard-edged corners across the whole site. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
 }
 
 html {
@@ -45,15 +50,61 @@ body {
 }
 
 ::selection {
-  background: rgba(232, 131, 58, 0.35);
+  background: rgba(157, 108, 255, 0.4);
 }
 
-.bg-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-chakra), sans-serif;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* The shard cut: two opposite corners sliced off, like the crystal in the logo. */
+  .shard {
+    --cut: 10px;
+    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  }
+  /* A focus ring outside a clipped shape would be cut off. */
+  .shard:focus-visible {
+    outline-offset: -4px;
+  }
+  .btn-primary {
+    background: linear-gradient(100deg, #7c3aed, #4f5fe8 60%, #1d7fc4);
+    color: #fff;
+    font-family: var(--font-chakra), sans-serif;
+    font-weight: 600;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.15);
+  }
+  /* A lit top edge marks the main panels. */
+  .panel-edge {
+    position: relative;
+  }
+  .panel-edge::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--edge, var(--accent)), transparent 75%);
+  }
+  .row-hover:hover {
+    box-shadow: inset 3px 0 0 var(--accent-2);
+  }
+}
+
+.hero-shards {
+  background:
+    linear-gradient(115deg, transparent 58%, rgba(157, 108, 255, 0.14) 58.1%, rgba(157, 108, 255, 0.03) 74%, transparent 74.1%),
+    linear-gradient(115deg, transparent 77%, rgba(63, 208, 245, 0.11) 77.1%, transparent 92%),
+    radial-gradient(60% 70% at 12% 0%, rgba(124, 58, 237, 0.2), transparent 70%);
 }
 
 @keyframes pulse-dot {

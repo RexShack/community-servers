@@ -75,7 +75,7 @@ export function BoostButton(p: Props) {
           <Link
             href={`/login?next=${encodeURIComponent(pathname)}`}
             prefetch={false}
-            className="flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:brightness-110"
+            className="shard btn-primary flex items-center justify-center gap-2 px-6 py-3 text-sm transition"
           >
             <BoostIcon /> Sign in to boost
           </Link>
@@ -83,7 +83,7 @@ export function BoostButton(p: Props) {
           <button
             onClick={boost}
             disabled={pending || left <= 0}
-            className="flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            className="shard btn-primary flex items-center justify-center gap-2 px-6 py-3 text-sm transition disabled:cursor-not-allowed disabled:opacity-50"
           >
             <BoostIcon /> {pending ? "Boosting…" : left > 0 ? "Boost this server" : "No boosts left today"}
           </button>

@@ -85,7 +85,7 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
         <span className="text-foreground">{server.name}</span>
       </nav>
 
-      <div className="mt-5 overflow-hidden rounded-xl border border-border bg-surface">
+      <div className="panel-edge mt-5 overflow-hidden rounded-xl border border-border bg-surface">
         {server.banner ? (
           <img
             src={server.banner}
@@ -118,14 +118,14 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
                 Online
               </span>
             </div>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{server.name}</h1>
+            <h1 className="mt-3 text-2xl font-bold sm:text-4xl">{server.name}</h1>
             {server.description && <p className="mt-1.5 max-w-2xl text-muted">{server.description}</p>}
           </div>
           <div className="flex w-full flex-col gap-2 md:w-64">
             {server.connect && (
               <a
                 href={server.connect.href}
-                className="rounded-lg bg-foreground px-4 py-2.5 text-center text-sm font-medium text-background transition hover:bg-white"
+                className="shard btn-primary px-4 py-3 text-center text-sm transition"
               >
                 {server.connect.label}
               </a>
@@ -290,7 +290,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="bg-surface px-5 py-4">
       <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{value}</p>
+      <p className="mt-1 font-display text-3xl font-bold tabular-nums">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-subtle">{hint}</p>}
     </div>
   );

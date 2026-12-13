@@ -30,7 +30,7 @@ export function TrendingList({ rows }: { rows: TrendingRow[] }) {
     <ol>
       {rows.map((t) => (
         <li key={t.id} className="border-b border-border last:border-b-0">
-          <Link href={`/${t.server.game}/${t.id}`} className="group flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-surface-2">
+          <Link href={`/${t.server.game}/${t.id}`} className="row-hover group flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-surface-2">
             <ServerIcon src={t.server.icon} name={t.server.name} size={32} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium group-hover:text-white">{t.server.name}</span>

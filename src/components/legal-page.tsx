@@ -17,7 +17,7 @@ export function LegalPage({
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
       <p className="font-mono text-xs uppercase tracking-wider text-subtle">Legal</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="mt-2 text-3xl font-bold">{title}</h1>
       <p className="mt-2 text-sm text-muted">Last updated {LEGAL_UPDATED}</p>
       <div className="legal mt-6">{intro}</div>
       <nav aria-label="Contents" className="mt-8 rounded-xl border border-border bg-surface p-5">
