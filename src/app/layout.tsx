@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Logo className="h-10 w-10" />
                 <span className="font-display text-xl font-bold">GGShard</span>
               </Link>
-              <div className="hidden sm:block">
+              <div className="hidden md:block">
                 <Suspense fallback={<SiteNavFallback />}>
                   <SiteNav />
                 </Suspense>
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Suspense>
             </div>
           </nav>
-          <div className="border-t border-border px-4 py-1.5 sm:hidden">
+          <div className="border-t border-border px-4 py-1.5 md:hidden">
             <Suspense fallback={<SiteNavFallback />}>
               <SiteNav />
             </Suspense>
@@ -104,7 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <div className="border-t border-border">
             <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
-              Not affiliated with Cfx.re, Rockstar Games, Take-Two Interactive, Bohemia Interactive, DZSA Launcher, The Fun Pimps or Valve. Server names and images belong to
+              Not affiliated with Cfx.re, Rockstar Games, Facepunch Studios, Take-Two Interactive, Bohemia Interactive, DZSA Launcher, The Fun Pimps or Valve. Server names and images belong to
               their owners.
             </p>
           </div>

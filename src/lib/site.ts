@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const SITE_NAME = "GGShard";
-export const DEFAULT_TITLE = "GGShard: top RedM, FiveM, DayZ and 7 Days to Die community servers";
+export const DEFAULT_TITLE = "GGShard: top RedM, FiveM, Rust, DayZ and 7 Days to Die community servers";
 export const DEFAULT_DESCRIPTION =
-  "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V), DayZ and 7 Days to Die, ordered by players online.";
+  "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V), Rust, DayZ and 7 Days to Die, ordered by players online.";
 
 /** The canonical public domain. ggshard.com (no www) is the one search engines should index. */
 export const PRODUCTION_URL = "https://ggshard.com";
