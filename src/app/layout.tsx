@@ -4,11 +4,12 @@ import { Suspense } from "react";
 import { Chakra_Petch, Inter, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { DiscordIcon } from "@/components/discord-icon";
 import { Logo } from "@/components/logo";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { UserMenu, UserMenuFallback } from "@/components/user-menu";
 import { GAMES, GAME_IDS, SOURCES } from "@/lib/games";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, DISCORD_URL, INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -51,7 +52,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </Suspense>
               </div>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
+              <a
+                href={DISCORD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Join our Discord"
+                className="shard flex items-center gap-2 bg-[#5865F2] px-2.5 py-2 font-display text-sm font-semibold text-white transition hover:bg-[#4752c4] [--cut:8px] lg:px-4"
+              >
+                <DiscordIcon className="h-5 w-5" />
+                <span className="hidden lg:inline">Join our Discord</span>
+              </a>
               <Suspense fallback={<UserMenuFallback />}>
                 <UserMenu />
               </Suspense>
@@ -83,6 +94,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 ))}{" "}
                 server lists and refreshed every few minutes.
               </p>
+              <a
+                href={DISCORD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 text-muted hover:text-foreground"
+              >
+                <DiscordIcon className="h-5 w-5" />
+                Join our Discord
+              </a>
             </div>
             <div>
               <p className="font-display font-semibold">Rankings</p>
