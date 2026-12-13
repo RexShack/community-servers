@@ -8,6 +8,7 @@ import { isGameId } from "../games";
 import { BOOSTS_TAG } from "../boosts/queries";
 import { ANNOUNCEMENT_TAG, MODERATION_TAG } from "../site-content/queries";
 import { requireAdmin, type Admin } from "./auth";
+import { WEBHOOK_URL, sendTestAlert } from "../boosts/alerts";
 
 const text = (f: FormData, key: string, max = 200) => String(f.get(key) ?? "").trim().slice(0, max);
 const isDiscordId = (v: string) => /^\d{15,22}$/.test(v);
@@ -134,4 +135,48 @@ export async function removeAdmin(f: FormData) {
   // Owners can't be removed here, so the site can't be left without one.
   await audited(admin, "remove admin", id, (tx) => tx`delete from site_admin.admin where discord_id = ${id} and role <> 'owner'`);
   done("/admin/admins", "removed");
+}
+
+export async function addWebhook(f: FormData) {
+  const admin = await requireAdmin();
+  const label = text(f, "label", 60);
+  const url = text(f, "url", 300);
+  const game = text(f, "game", 10);
+  const showMember = f.get("showMember") === "on";
+  if (!label || (game && !isGameId(game))) done("/admin/webhooks", "bad");
+  if (!WEBHOOK_URL.test(url)) done("/admin/webhooks", "badhook");
+  // The URL is a secret, so it stays out of the activity log.
+  await audited(admin, "add webhook", `${label} (${game || "all games"})`, (tx) => tx`
+    insert into site_admin.webhook (label, url, game, show_member, created_by)
+    values (${label}, ${url}, ${game || null}, ${showMember}, ${admin.discordId})`);
+  done("/admin/webhooks", "saved");
+}
+
+/** The webhook id from the form, checked. */
+function hookId(f: FormData) {
+  const id = text(f, "id", 18);
+  if (!/^\d+$/.test(id)) done("/admin/webhooks", "bad");
+  return id;
+}
+
+export async function toggleWebhook(f: FormData) {
+  const admin = await requireAdmin();
+  const id = hookId(f);
+  await audited(admin, "turn webhook on/off", `#${id}`, (tx) => tx`update site_admin.webhook set enabled = not enabled where id = ${id}`);
+  done("/admin/webhooks", "saved");
+}
+
+export async function removeWebhook(f: FormData) {
+  const admin = await requireAdmin();
+  const id = hookId(f);
+  await audited(admin, "delete webhook", `#${id}`, (tx) => tx`delete from site_admin.webhook where id = ${id}`);
+  done("/admin/webhooks", "removed");
+}
+
+export async function testWebhook(f: FormData) {
+  await requireAdmin();
+  const id = hookId(f);
+  const [hook] = await sql()!<{ id: string; url: string }[]>`select id, url from site_admin.webhook where id = ${id}`;
+  if (!hook) done("/admin/webhooks", "bad");
+  done("/admin/webhooks", (await sendTestAlert(hook)) ? "tested" : "testfail");
 }

@@ -49,6 +49,7 @@ Until both are set, nobody can boost.
 | Boosts and members | Remove boosts, ban or unban people from boosting |
 | Servers | Hide servers from the site, or feature them on their game page |
 | Announcement | Switch a site-wide banner on or off |
+| Boost alerts | Add Discord webhooks that post a message for each boost, for all games or one game per channel |
 | Admins and log | Who has access, and every admin action. Only the owner can add or remove admins |
 
 The tables are in the `site_admin` schema (`db/admin.sql`, applied as migration `site_admin`). On a new database, run

@@ -106,7 +106,8 @@ const sections = [
         </p>
         <p>
           The site shows boost totals for each server (counted over the last {BOOST_WINDOW_DAYS} days). We don&apos;t
-          publicly show who boosted which server.
+          publicly show who boosted which server on the site. When you boost, an alert naming the server is posted in our
+          Discord, and in some channels it also shows your Discord name.
         </p>
         <p>
           Site admins can see boost records with the Discord name and ID of the member, so they can deal with abuse. If

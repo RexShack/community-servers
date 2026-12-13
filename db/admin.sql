@@ -82,3 +82,19 @@ grant execute on function public.site_announcement() to anon, authenticated;
 -- The first owner.
 insert into site_admin.admin (discord_id, role, note) values ('772770321731420170', 'owner', 'Site owner')
 on conflict (discord_id) do update set role = 'owner';
+
+-- Discord webhooks for boost alerts (migration `site_admin_webhooks`). `game` null = every game.
+-- The URL is a secret: anyone holding it can post to that channel.
+create table site_admin.webhook (
+  id bigint generated always as identity primary key,
+  label text not null,
+  url text not null,
+  game text,
+  show_member boolean not null default false,
+  enabled boolean not null default true,
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  last_sent_at timestamptz,
+  last_error text
+);
+alter table site_admin.webhook enable row level security;

@@ -2,6 +2,9 @@ import Link from "next/link";
 
 const MESSAGES: Record<string, [string, boolean]> = {
   saved: ["Saved.", false],
+  tested: ["Test message sent. Check the channel.", false],
+  testfail: ["The test didn't send. The reason is shown under the webhook's name.", true],
+  badhook: ["That isn't a Discord webhook URL.", true],
   removed: ["Removed.", false],
   banned: ["That member can no longer boost.", false],
   unbanned: ["Ban lifted.", false],
@@ -15,6 +18,7 @@ const TABS = [
   ["/admin/boosts", "Boosts and members"],
   ["/admin/servers", "Servers"],
   ["/admin/announcement", "Announcement"],
+  ["/admin/webhooks", "Boost alerts"],
   ["/admin/admins", "Admins and log"],
 ];
 
