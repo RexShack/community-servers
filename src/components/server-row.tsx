@@ -5,6 +5,7 @@ import { langName, langOf } from "@/lib/format";
 import { ServerIcon } from "./server-icon";
 import { PlayerBar } from "./player-bar";
 import { RankBadge } from "./rank-badge";
+import { DiscordIcon } from "./discord-icon";
 import { BoostIcon } from "./boost-button";
 import { TrendUp } from "./trending-list";
 
@@ -31,10 +32,8 @@ export function ServerRow({ server, allTrends = false }: { server: ServerSummary
   const lang = langName(langOf(server.locale));
   return (
     <li className="border-b border-border last:border-b-0">
-      <Link
-        href={`/${server.game}/${server.id}`}
-        className={`${ROW_GRID} row-hover group px-4 py-3 transition-colors hover:bg-surface-2`}
-      >
+      {/* The server name is the row's link, stretched over the whole row so the Discord link can sit inside it. */}
+      <div className={`${ROW_GRID} row-hover group relative px-4 py-3 transition-colors hover:bg-surface-2`}>
         <span className="flex flex-col items-center">
           <RankBadge rank={server.rank} />
           <RankChange change={server.rankChange} />
@@ -43,10 +42,27 @@ export function ServerRow({ server, allTrends = false }: { server: ServerSummary
           <ServerIcon src={server.icon} name={server.name} size={40} />
           <span className="min-w-0">
             <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-sm font-medium text-foreground group-hover:text-white">{server.name}</span>
+              <Link
+                href={`/${server.game}/${server.id}`}
+                className="truncate text-sm font-medium text-foreground after:absolute after:inset-0 group-hover:text-white"
+              >
+                {server.name}
+              </Link>
+              {server.discord && (
+                <a
+                  href={server.discord}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  aria-label={`${server.name} Discord`}
+                  title="Join their Discord"
+                  className="relative z-10 -my-1 hidden shrink-0 p-1 sm:block text-muted transition-colors hover:text-[#8b95f7]"
+                >
+                  <DiscordIcon className="h-4 w-4" />
+                </a>
+              )}
               {server.boosts > 0 && (
                 <span
-                  className="inline-flex shrink-0 items-center gap-0.5 rounded bg-accent/15 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-accent"
+                  className="relative z-10 inline-flex shrink-0 items-center gap-0.5 rounded bg-accent/15 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-accent"
                   title={`${server.boosts} member ${server.boosts === 1 ? "boost" : "boosts"} in the last 30 days`}
                 >
                   <BoostIcon className="h-3 w-3" />
@@ -55,7 +71,7 @@ export function ServerRow({ server, allTrends = false }: { server: ServerSummary
               )}
               {server.trending && (allTrends || server.trending.place <= TREND_BADGE_PLACES) && (
                 <span
-                  className="inline-flex shrink-0 items-center gap-0.5 rounded bg-live/15 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-live"
+                  className="relative z-10 inline-flex shrink-0 items-center gap-0.5 rounded bg-live/15 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-live"
                   title={`Trending: average players up ${Math.round(server.trending.change * 100)}%`}
                 >
                   <TrendUp />+{Math.round(server.trending.change * 100)}%
@@ -76,7 +92,7 @@ export function ServerRow({ server, allTrends = false }: { server: ServerSummary
         </span>
         <span className="hidden truncate text-[13px] text-muted md:block">{lang || "—"}</span>
         <PlayerBar players={server.players} max={server.maxPlayers} color={game.accent} />
-      </Link>
+      </div>
     </li>
   );
 }

@@ -61,6 +61,15 @@ function parseTags(raw: string | undefined) {
   ].slice(0, 8);
 }
 
+// Owners put their invite in a "discord" convar (spelt various ways), or only in the description or
+// server name.
+function discordOf(vars: Record<string, string>, hostname: string) {
+  const convars = Object.entries(vars)
+    .filter(([key]) => /discord/i.test(key))
+    .map(([, value]) => value);
+  return discordUrl(...convars, vars.sv_projectDesc, vars.sv_projectName, hostname);
+}
+
 function toSummary(s: RawServer, game: CfxGame): Omit<ServerSummary, "rank"> {
   const name = cleanText(s.vars.sv_projectName) || cleanText(s.hostname) || s.id;
   const description = cleanText(s.vars.sv_projectDesc) || (s.vars.sv_projectName ? cleanText(s.hostname) : "");
@@ -75,6 +84,7 @@ function toSummary(s: RawServer, game: CfxGame): Omit<ServerSummary, "rank"> {
     tags: parseTags(s.vars.tags),
     locale: s.vars.locale && s.vars.locale !== "root-AQ" ? s.vars.locale : "",
     icon: iconUrl(s.id, s.vars, s.iconVersion),
+    discord: discordOf(s.vars, s.hostname),
     boosts: 0,
     game,
   };
@@ -251,7 +261,7 @@ export async function getCfxServer(id: string): Promise<ServerDetail | null> {
     connect: { label: `Connect in ${GAMES[game].name}`, href: `${CFX[game].protocol}://connect/cfx.re/join/${id}` },
     address: { text: `cfx.re/join/${id}`, href: `https://cfx.re/join/${id}` },
     joinHint: null,
-    discord: discordUrl(vars.discord || vars.Discord),
+    discord: summary.discord ?? null,
   };
 }
 

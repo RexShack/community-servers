@@ -15,6 +15,8 @@ export type ServerSummary = {
   /** BCP 47 locale such as "en-GB", or "" when the source has none. */
   locale: string;
   icon: string | null;
+  /** Discord invite the server publishes, when the source has one (RedM and FiveM). */
+  discord?: string | null;
   /** Member boosts in the last BOOST_WINDOW_DAYS days (0 until merged in by withBoosts). */
   boosts: number;
   game: GameId;
@@ -73,9 +75,16 @@ export function rankServers(list: Omit<ServerSummary, "rank">[], n: number): Ser
     .map((s, i) => ({ ...s, rank: i + 1 }));
 }
 
-const DISCORD = /^(https:\/\/)?(www\.)?(discord\.gg|discord\.com\/invite)\/[\w-]+\/?$/i;
-export function discordUrl(raw: string | undefined | null): string | null {
-  const v = raw?.trim() ?? "";
-  if (!DISCORD.test(v)) return null;
-  return v.startsWith("http") ? v : `https://${v}`;
+const DISCORD = /(?<![\w.-])(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([\w-]{2,32})/i;
+
+/**
+ * The first Discord invite found in any of the texts, or null. The link is rebuilt from the invite
+ * code alone, so nothing else a server owner typed ends up in it.
+ */
+export function discordUrl(...texts: (string | undefined | null)[]): string | null {
+  for (const text of texts) {
+    const code = DISCORD.exec(text ?? "")?.[1];
+    if (code) return `https://discord.gg/${code}`;
+  }
+  return null;
 }
