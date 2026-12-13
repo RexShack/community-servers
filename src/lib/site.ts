@@ -5,14 +5,19 @@ export const DEFAULT_TITLE = "Server Ranks: top RedM, FiveM, DayZ and 7 Days to 
 export const DEFAULT_DESCRIPTION =
   "Live rankings of community servers for RedM (Red Dead Redemption 2), FiveM (GTA V), DayZ and 7 Days to Die, ordered by players online.";
 
+/** The canonical public domain. ggshard.com (no www) is the one search engines should index. */
+export const PRODUCTION_URL = "https://ggshard.com";
+
 /**
  * The site's public origin, used for canonical URLs, Open Graph, the sitemap and robots.txt.
- * Set NEXT_PUBLIC_SITE_URL (e.g. https://cservers.gg) to pin it. Otherwise it follows Vercel's
- * production domain, which switches to a custom domain automatically once one is assigned.
+ * NEXT_PUBLIC_SITE_URL overrides it. Production builds always use PRODUCTION_URL, so canonical links
+ * never point at the old vercel.app address or at a www/apex redirect. Previews use their own
+ * production alias (they're noindex anyway), and local builds use localhost.
  */
 export const SITE_URL = (() => {
   const raw =
     process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_ENV === "production" && PRODUCTION_URL) ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
     "http://localhost:3000";
   return raw.replace(/\/+$/, "");

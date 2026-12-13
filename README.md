@@ -33,8 +33,10 @@ Every page sets its own title, description, canonical URL and Open Graph/Twitter
 live card per server). `sitemap.xml` lists the home page, game pages and every ranked server, and is rebuilt hourly.
 Pages carry JSON-LD (breadcrumbs, ranked lists, `GameServer`).
 
-Absolute URLs use `NEXT_PUBLIC_SITE_URL` when it's set (e.g. `https://cservers.gg`); otherwise they follow the
-Vercel production domain, which switches to a custom domain automatically once one is assigned. Only production
+The site lives at `https://ggshard.com` (`PRODUCTION_URL` in `src/lib/site.ts`). Production builds use it for every
+absolute URL (canonical, Open Graph, sitemap, robots.txt, JSON-LD); `NEXT_PUBLIC_SITE_URL` overrides it. The old
+`community-servers.vercel.app` address 308-redirects to ggshard.com (`next.config.ts`). In Vercel, `www.ggshard.com`
+should redirect to `ggshard.com`, not the other way round. Only production
 deployments are indexable: previews and local builds send `noindex` and a `Disallow: /` robots.txt.
 
 ## Develop
