@@ -21,6 +21,8 @@ export type ServerSummary = {
   featured?: boolean;
   /** Member boosts in the last BOOST_WINDOW_DAYS days (0 until merged in by withBoosts). */
   boosts: number;
+  /** Average member rating and how many reviews it's from. undefined = no reviews. */
+  reviews?: { average: number; count: number };
   game: GameId;
   /**
    * Places gained (positive) or lost since about 24 hours ago, from the stats history. null = it

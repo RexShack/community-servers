@@ -6,7 +6,7 @@ const MESSAGES: Record<string, [string, boolean]> = {
   testfail: ["The test didn't send. The reason is shown under the webhook's name.", true],
   badhook: ["That isn't a Discord webhook URL.", true],
   removed: ["Removed.", false],
-  banned: ["That member can no longer boost.", false],
+  banned: ["That member can no longer boost or review.", false],
   unbanned: ["Ban lifted.", false],
   bad: ["That input wasn't valid.", true],
   badlink: ["The link must start with https:// or /", true],
@@ -16,6 +16,7 @@ const MESSAGES: Record<string, [string, boolean]> = {
 const TABS = [
   ["/admin", "Overview"],
   ["/admin/boosts", "Boosts and members"],
+  ["/admin/reviews", "Reviews"],
   ["/admin/servers", "Servers"],
   ["/admin/announcement", "Announcement"],
   ["/admin/webhooks", "Boost alerts"],

@@ -74,6 +74,7 @@ export function ServerRow({ server, allTrends = false }: { server: ServerSummary
                   {server.boosts}
                 </span>
               )}
+              <RatingBadge reviews={server.reviews} />
               {server.trending && (allTrends || server.trending.place <= TREND_BADGE_PLACES) && (
                 <span
                   className="relative z-10 inline-flex shrink-0 items-center gap-0.5 rounded bg-live/15 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-live"
@@ -112,11 +113,29 @@ export function MiniServerRow({ server }: { server: ServerSummary }) {
         </span>
         <ServerIcon src={server.icon} name={server.name} size={32} />
         <span className="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-white">{server.name}</span>
+        <RatingBadge reviews={server.reviews} />
         <span className="w-24 shrink-0 sm:w-28">
           <PlayerBar players={server.players} max={server.maxPlayers} color={game.accent} />
         </span>
       </Link>
     </li>
+  );
+}
+
+/** Average member rating and review count. Nothing for servers without reviews. */
+function RatingBadge({ reviews }: { reviews: ServerSummary["reviews"] }) {
+  if (!reviews) return null;
+  const label = `Rated ${reviews.average.toFixed(1)} out of 5 from ${reviews.count} ${reviews.count === 1 ? "review" : "reviews"}`;
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className="relative z-10 inline-flex shrink-0 items-center gap-0.5 rounded bg-[#fbbf24]/15 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-[#fbbf24]"
+    >
+      ★ {reviews.average.toFixed(1)}
+      <span className="hidden text-subtle sm:inline">({reviews.count})</span>
+    </span>
   );
 }
 

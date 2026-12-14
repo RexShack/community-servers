@@ -52,7 +52,7 @@ const sections = [
     title: "Accounts",
     body: (
       <ul>
-        <li>You don&apos;t need an account to browse. To boost servers you need one, through Discord sign-in, and you need to be a member of our Discord server.</li>
+        <li>You don&apos;t need an account to browse. To boost or review servers you need one, through Discord sign-in, and you need to be a member of our Discord server.</li>
         <li>You must be at least 13 years old to create an account.</li>
         <li>
           One account per person. Don&apos;t create or use extra accounts, or let others use yours, to get more boosts.
@@ -85,6 +85,27 @@ const sections = [
           To keep things fair, we limit boosts per network and don&apos;t allow boosts from brand-new Discord accounts.
           We may change these rules, and remove boosts or whole accounts, where we reasonably believe boosts were
           gained by breaking these terms.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: "reviews",
+    title: "Reviews",
+    body: (
+      <ul>
+        <li>You can leave one review per server, and edit or delete it. Reviews are public and show your Discord name.</li>
+        <li>
+          Write honestly about your own experience. Don&apos;t review a server you own or help run, and don&apos;t offer
+          or accept anything in return for a review.
+        </li>
+        <li>
+          No abuse, hate, harassment, personal information, advertising or unlawful content. We may hide or delete any
+          review, and stop an account from posting.
+        </li>
+        <li>
+          Reviews are members&apos; own opinions, not ours. You keep ownership of what you write and allow us to show it
+          on the site. To report a review, email {mail}.
         </li>
       </ul>
     ),

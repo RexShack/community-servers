@@ -13,6 +13,16 @@ Stats history needs the Supabase database (`POSTGRES_URL`). Each source is cache
 |---|---|---|
 | RedM, FiveM | Public Cfx.re server list stream (protobuf) | `src/lib/providers/cfx.ts` |
 
+## Reviews
+
+Members can leave one review (1 to 5 stars and 20 to 1000 characters) on each server page, and edit or delete it.
+The rules match boosting: Discord sign-in, an account at least 14 days old, membership of the GGShard Discord and not
+banned, so reviews also need `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID`. Each member can post up to 5 new reviews a
+day. The limits are in `src/lib/reviews/config.ts`.
+
+The table is in the `reviews` schema (`db/reviews.sql`, applied as migrations `member_reviews` and
+`review_stats_rpc`). Rows in the server lists show the average rating and review count.
+
 ## Adding a game
 
 1. Add the game's id and metadata (name, accent colour, data source) to `src/lib/games.ts`.
@@ -43,6 +53,7 @@ Until both are set, nobody can boost.
 |---|---|
 | Overview | Member and boost totals, most boosted servers |
 | Boosts and members | Remove boosts, ban or unban people from boosting |
+| Reviews | Hide, unhide or delete member reviews |
 | Servers | Hide servers from the site, or feature them on their game page |
 | Announcement | Switch a site-wide banner on or off |
 | Boost alerts | Add Discord webhooks that post a message for each boost, for all games or one game per channel |

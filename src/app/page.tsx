@@ -11,6 +11,7 @@ import { UpdatedAgo } from "@/components/updated-ago";
 import { JsonLd } from "@/components/json-ld";
 import { TrendingList, TrendUp, trendingRows } from "@/components/trending-list";
 import { getTrending } from "@/lib/stats/queries";
+import { getReviewStats } from "@/lib/reviews/queries";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, absoluteUrl, pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -150,7 +151,7 @@ async function Stats() {
 }
 
 async function TopList({ game: id }: { game: GameId }) {
-  const data = await getRanking(id);
+  const [data, reviews] = await Promise.all([getRanking(id), getReviewStats(id)]);
   const game = GAMES[id];
   if (data.error) return <DataError source={game.source.name} message={data.error} />;
   return (
@@ -169,7 +170,7 @@ async function TopList({ game: id }: { game: GameId }) {
       </div>
       <ol>
         {data.servers.slice(0, 10).map((s) => (
-          <MiniServerRow key={s.id} server={s} />
+          <MiniServerRow key={s.id} server={{ ...s, reviews: reviews[s.id] }} />
         ))}
       </ol>
     </section>

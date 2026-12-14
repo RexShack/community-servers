@@ -12,6 +12,7 @@ import { UpdatedAgo } from "@/components/updated-ago";
 import { GameInsights } from "@/components/game-insights";
 import { getRanksDayAgo, getTrending } from "@/lib/stats/queries";
 import { getBoostCounts } from "@/lib/boosts/queries";
+import { getReviewStats } from "@/lib/reviews/queries";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, pageMetadata } from "@/lib/site";
@@ -132,11 +133,12 @@ async function Rankings({
   await connection();
   // ?sort=trending (linked from the home page's "Trending now") opens the table on that sort.
   const initialSort = (await searchParams).sort === "trending" ? "trending" : undefined;
-  const [data, before, boosts, trending] = await Promise.all([
+  const [data, before, boosts, trending, reviews] = await Promise.all([
     getRanking(game),
     getRanksDayAgo(game),
     getBoostCounts(game),
     getTrending(game),
+    getReviewStats(game),
   ]);
   if (data.error) return <DataError source={GAMES[game].source.name} message={data.error} />;
   // Movement since yesterday, when there's a day of history to compare with.
@@ -148,7 +150,7 @@ async function Rankings({
   const trend = new Map(
     (trending?.servers ?? []).map((t, i) => [t.id, { change: t.change, place: i + 1 }] as const),
   );
-  const servers = ranked.map((s) => ({ ...s, boosts: boosts[s.id] ?? 0, trending: trend.get(s.id) }));
+  const servers = ranked.map((s) => ({ ...s, boosts: boosts[s.id] ?? 0, trending: trend.get(s.id), reviews: reviews[s.id] }));
   const list = {
     "@context": "https://schema.org",
     "@type": "ItemList",

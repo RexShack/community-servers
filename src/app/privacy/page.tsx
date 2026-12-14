@@ -57,7 +57,7 @@ const sections = [
     body: (
       <>
         <p>
-          Signing in is optional and only needed to boost servers. We use Discord&apos;s sign-in (OAuth), handled by our
+          Signing in is optional and only needed to boost or review servers. We use Discord&apos;s sign-in (OAuth), handled by our
           authentication provider, Supabase. We ask Discord only for the <code>identify</code> and <code>email</code>{" "}
           permissions, so we receive:
         </p>
@@ -71,7 +71,7 @@ const sections = [
           your messages, your friends or the list of Discord servers you&apos;re in.
         </p>
         <p>
-          Boosting requires membership of our Discord server. When you view a server page while signed in, or boost, our
+          Boosting and reviewing require membership of our Discord server. When you view a server page while signed in, boost or review, our
           Discord bot asks Discord whether your user ID is a member of our server. We don&apos;t store the answer.
         </p>
         <p>
@@ -118,6 +118,24 @@ const sections = [
     ),
   },
   {
+    id: "reviews",
+    title: "Reviews",
+    body: (
+      <>
+        <p>
+          When you review a server we record your account ID, the server, your star rating, what you wrote and when.
+          Reviews are public: anyone can see them with your Discord display name and avatar, and search engines may
+          index them, so don&apos;t include personal information.
+        </p>
+        <p>
+          You can edit or delete your review on the server&apos;s page. Site admins can hide or delete reviews, and see
+          the Discord ID of the member who wrote them. A review an admin has hidden stays on record until your account
+          is deleted.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "server-data",
     title: "Server and player information",
     body: (
@@ -140,7 +158,7 @@ const sections = [
     body: (
       <ul>
         <li>
-          <strong>To provide your account and boosts</strong>: to perform our agreement with you when you sign up
+          <strong>To provide your account, boosts and reviews</strong>: to perform our agreement with you when you sign up
           (our <Link href="/terms">Terms of Service</Link>).
         </li>
         <li>
@@ -197,6 +215,9 @@ const sections = [
           from the last {BOOST_WINDOW_DAYS} days count towards rankings. They&apos;re deleted with your account.
         </li>
         <li>
+          <strong>Reviews</strong>: until you or an admin delete them, or your account is deleted.
+        </li>
+        <li>
           <strong>Hosting logs and analytics</strong>: for the limited periods set by Vercel.
         </li>
         <li>
@@ -212,7 +233,7 @@ const sections = [
       <>
         <p>
           Email {mail} from the email address on your Discord account, or include your Discord username, and ask us to
-          delete your account. We&apos;ll delete your account and all of your boost records, normally within 30 days,
+          delete your account. We&apos;ll delete your account and all of your boost records and reviews, normally within 30 days,
           and confirm when it&apos;s done. Server boost totals will drop accordingly.
         </p>
         <p>
@@ -291,7 +312,7 @@ export default function PrivacyPage() {
         <p>
           This policy explains what personal data {SITE_NAME} collects, why, how long we keep it and the choices you
           have. In short: browsing needs no account and uses no cookies for tracking. If you sign in with Discord to
-          boost servers, we keep your Discord name, avatar, ID and email, and a record of your boosts.
+          boost or review servers, we keep your Discord name, avatar, ID and email, and your boosts and reviews.
         </p>
       }
       sections={sections}

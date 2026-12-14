@@ -50,7 +50,7 @@ export default async function AdminBoosts({ searchParams }: PageProps<"/admin/bo
           ])}
         />
       </Panel>
-      <Panel title="Ban a member from boosting">
+      <Panel title="Ban a member from boosting and reviewing">
         <form action={banMember} className="flex flex-wrap gap-2">
           <input name="discordId" required pattern="\d{15,22}" placeholder="Discord user ID" className={inputClass} />
           <input name="reason" maxLength={200} placeholder="Reason (optional)" className={`${inputClass} flex-1`} />

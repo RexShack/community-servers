@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { sql } from "../db";
 import { isGameId } from "../games";
 import { BOOSTS_TAG } from "../boosts/queries";
+import { REVIEWS_TAG } from "../reviews/queries";
 import { ANNOUNCEMENT_TAG, MODERATION_TAG } from "../site-content/queries";
 import { requireAdmin, type Admin } from "./auth";
 import { WEBHOOK_URL, sendTestAlert } from "../boosts/alerts";
@@ -50,6 +51,26 @@ export async function removeMemberBoosts(f: FormData) {
       (select user_id from auth.identities where provider = 'discord' and provider_id = ${id})`);
   updateTag(BOOSTS_TAG);
   done("/admin/boosts", "removed");
+}
+
+export async function setReviewHidden(f: FormData) {
+  const admin = await requireAdmin();
+  const id = text(f, "id", 18);
+  const on = text(f, "on", 1) === "1";
+  if (!/^\d+$/.test(id)) done("/admin/reviews", "bad");
+  await audited(admin, on ? "hide review" : "unhide review", `review #${id}`, (tx) => tx`
+    update reviews.review set hidden = ${on} where id = ${id}`);
+  updateTag(REVIEWS_TAG);
+  done("/admin/reviews", "saved");
+}
+
+export async function removeReview(f: FormData) {
+  const admin = await requireAdmin();
+  const id = text(f, "id", 18);
+  if (!/^\d+$/.test(id)) done("/admin/reviews", "bad");
+  await audited(admin, "delete review", `review #${id}`, (tx) => tx`delete from reviews.review where id = ${id}`);
+  updateTag(REVIEWS_TAG);
+  done("/admin/reviews", "removed");
 }
 
 export async function banMember(f: FormData) {
