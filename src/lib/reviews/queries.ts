@@ -90,3 +90,34 @@ export async function getReviews(game: GameId, extId: string, userId: string | n
     return null;
   }
 }
+
+/** The newest visible reviews across every game. More than are shown, as unranked servers are skipped. */
+export async function getLatestReviews() {
+  const db = sql();
+  if (!db) return [];
+  try {
+    const rows = await withTimeout(
+      db<{ id: string; game: GameId; ext_id: string; rating: number; body: string; created_at: Date; name: string | null; avatar: string | null }[]>`
+        select r.id, r.game, r.ext_id, r.rating, r.body, r.created_at,
+          coalesce(i.identity_data->'custom_claims'->>'global_name', i.identity_data->>'full_name', i.identity_data->>'name') as name,
+          i.identity_data->>'avatar_url' as avatar
+        from reviews.review r
+        left join auth.identities i on i.user_id = r.user_id and i.provider = 'discord'
+        where not r.hidden
+        order by r.created_at desc limit 50`,
+    );
+    return rows.map((r) => ({
+      id: String(r.id),
+      game: r.game,
+      extId: r.ext_id,
+      rating: r.rating,
+      body: r.body,
+      createdAt: r.created_at,
+      name: (r.name || "Member").slice(0, 40),
+      avatar: r.avatar?.startsWith("https://") ? r.avatar : null,
+    }));
+  } catch (e) {
+    console.error("getLatestReviews failed", e);
+    return [];
+  }
+}

@@ -21,7 +21,7 @@ banned, so reviews also need `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID`. Each me
 day. The limits are in `src/lib/reviews/config.ts`.
 
 The table is in the `reviews` schema (`db/reviews.sql`, applied as migrations `member_reviews` and
-`review_stats_rpc`). Rows in the server lists show the average rating and review count.
+`review_stats_rpc`). The home page shows the six newest reviews of ranked servers. Rows in the server lists show the average rating and review count.
 
 ## Adding a game
 

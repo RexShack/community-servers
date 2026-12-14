@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getAllRankings, getRanking } from "@/lib/servers";
 import { GAMES, GAME_IDS, type GameId } from "@/lib/games";
 import { formatNumber } from "@/lib/format";
+import { LatestReviews } from "@/components/latest-reviews";
 import { MiniServerRow } from "@/components/server-row";
 import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
@@ -64,6 +65,10 @@ export default function Home() {
 
       <Suspense fallback={null}>
         <TrendingNow />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <LatestReviews />
       </Suspense>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 md:grid-cols-2">
