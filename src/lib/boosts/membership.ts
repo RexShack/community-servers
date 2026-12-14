@@ -36,3 +36,20 @@ export async function getMembership(userId: string): Promise<Membership> {
     return "unknown";
   }
 }
+
+const MEMBER_MEMORY_MS = 10 * 60_000;
+const knownMembers = new Map<string, number>();
+
+/**
+ * Whether someone is in the server, remembering a "yes" for a few minutes. For display only (the
+ * header runs this on every page): actions that need membership must call getMembership.
+ */
+export async function isKnownMember(userId: string): Promise<boolean> {
+  if ((knownMembers.get(userId) ?? 0) > Date.now()) return true;
+  const member = (await getMembership(userId)) === "member";
+  if (member) {
+    if (knownMembers.size >= 5000) knownMembers.clear();
+    knownMembers.set(userId, Date.now() + MEMBER_MEMORY_MS);
+  }
+  return member;
+}

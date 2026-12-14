@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DiscordIcon } from "@/components/discord-icon";
 import { Logo } from "@/components/logo";
+import { DiscordButton, HeaderDiscordButton } from "@/components/header-discord-button";
 import { AnnouncementBanner } from "@/components/announcement-banner";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { UserMenu, UserMenuFallback } from "@/components/user-menu";
@@ -54,16 +55,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <a
-                href={DISCORD_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Join our Discord"
-                className="shard flex items-center gap-2 bg-[#5865F2] px-2.5 py-2 font-display text-sm font-semibold text-white transition hover:bg-[#4752c4] [--cut:8px] xl:px-4"
-              >
-                <DiscordIcon className="h-5 w-5" />
-                <span className="hidden xl:inline">Join our Discord</span>
-              </a>
+              <Suspense fallback={<DiscordButton />}>
+                <HeaderDiscordButton />
+              </Suspense>
               <Suspense fallback={<UserMenuFallback />}>
                 <UserMenu />
               </Suspense>
