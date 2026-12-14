@@ -34,7 +34,7 @@ export const GAMES: Record<GameId, GameMeta> = {
 };
 
 /** Display order across the site. */
-export const GAME_IDS: GameId[] = ["redm", "fivem"];
+export const GAME_IDS: GameId[] = ["fivem", "redm"];
 
 export function isGameId(v: string): v is GameId {
   return Object.hasOwn(GAMES, v);
