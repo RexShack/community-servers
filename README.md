@@ -7,6 +7,8 @@ Live rankings of community game servers for **RedM** (Red Dead Redemption 2) and
 - A page per server (`/<game>/<id>`) with connect details, players, tags and resources.
   Old `/server/<cfx join code>` links redirect to the new address.
 
+A user guide for visitors is at `/guide` (`src/app/guide/page.tsx`). Update it when features change.
+
 Stats history needs the Supabase database (`POSTGRES_URL`). Each source is cached with `"use cache"` for a few minutes.
 
 | Game | Source | Provider |

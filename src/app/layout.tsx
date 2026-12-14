@@ -119,8 +119,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </ul>
             </div>
             <div>
-              <p className="font-display font-semibold">Legal</p>
+              <p className="font-display font-semibold">Help and legal</p>
               <ul className="mt-3 space-y-2 text-muted">
+                <li><Link href="/guide" className="hover:text-foreground">User guide</Link></li>
                 <li><Link href="/terms" className="hover:text-foreground">Terms of Service</Link></li>
                 <li><Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link></li>
               </ul>
