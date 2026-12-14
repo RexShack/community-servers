@@ -158,7 +158,7 @@ async function Stats() {
 async function TopList({ game: id }: { game: GameId }) {
   const [data, reviews] = await Promise.all([getRanking(id), getReviewStats(id)]);
   const game = GAMES[id];
-  if (data.error) return <DataError source={game.source.name} message={data.error} />;
+  if (data.error) return <DataError source={game.source.name} />;
   return (
     <section className="panel-edge overflow-hidden rounded-xl border border-border bg-surface" style={{ "--edge": game.accent } as React.CSSProperties}>
       <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-4">

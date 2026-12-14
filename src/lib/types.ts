@@ -47,23 +47,19 @@ export type GameRanking = {
 
 export type ServerDetail = ServerSummary & {
   banner: string | null;
-  owner: { name: string; avatar: string | null; profile: string | null } | null;
+  owner: { name: string; profile: string | null } | null;
   /** Named players only; empty when names are hidden or not published. ping is null when unknown. */
   playerList: { name: string; ping: number | null }[];
   /** Why the list is empty, shown in place of names. */
   playerListNote: string | null;
   /** Label/value rows for the Details card. */
   details: { label: string; value: string }[];
-  /** The fourth stat tile (after players, capacity and rank). */
-  highlight: { label: string; value: string; hint?: string } | null;
-  /** Resources the server runs. */
-  addons: { label: string; items: { name: string; href?: string }[] } | null;
-  /** Primary "Connect" button, when the game has a launch link. */
+  /** Resources the server runs, or null when it lists none. */
+  addons: { items: string[] } | null;
+  /** Primary "Connect" button. */
   connect: { label: string; href: string } | null;
-  /** Server address or join link, shown under the connect button. */
-  address: { text: string; href?: string; copy?: boolean } | null;
-  /** Short hint on how to join, when there's no one-click link. */
-  joinHint: string | null;
+  /** Join address, shown with a copy button. */
+  address: string | null;
   discord: string | null;
 };
 

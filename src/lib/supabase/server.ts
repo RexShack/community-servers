@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -27,7 +28,7 @@ export async function supabaseServer() {
  * The signed-in member, checked with the Supabase Auth server (not just read from the cookie),
  * or null. Safe to use for authorization.
  */
-export async function getMember(): Promise<User | null> {
+export const getMember = cache(async (): Promise<User | null> => {
   // Auth checks token expiry against the clock, so this can only run at request time.
   await connection();
   const supabase = await supabaseServer();
@@ -38,7 +39,7 @@ export async function getMember(): Promise<User | null> {
   const { data, error } = await supabase.auth.getUser();
   if (error) return null;
   return data.user;
-}
+});
 
 /** Name and avatar to show in the header. */
 export function memberProfile(user: User) {

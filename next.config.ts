@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const OLD_HOSTS = ["community-servers.vercel.app", "community-servers-rexshacks-projects.vercel.app"];
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   // The site moved to ggshard.com. Send the old production addresses there permanently, path and
   // query kept, so old links and search results carry over. Preview URLs are left alone.
@@ -14,6 +13,21 @@ const nextConfig: NextConfig = {
       destination: "https://ggshard.com/:path*",
       permanent: true,
     }));
+  },
+  // Stop other sites framing pages with boost, review and admin buttons (clickjacking).
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
   },
   partialPrefetching: true,
   turbopack: {

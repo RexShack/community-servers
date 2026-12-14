@@ -136,6 +136,7 @@ async function getCfxRankings(): Promise<Record<CfxGame, GameRanking>> {
     // Don't keep a failure around for long, and never bake it into the build.
     cacheLife("seconds");
     const msg = e instanceof Error ? e.message : String(e);
+    console.error("Server list failed", msg);
     return { redm: emptyRanking("redm", msg), fivem: emptyRanking("fivem", msg) };
   }
   cacheLife({ stale: 60, revalidate: 180, expire: 3600 });
@@ -174,7 +175,6 @@ function playerListOf(players: { name?: string; ping?: number }[]): Pick<ServerD
 }
 
 type SingleResponse = {
-  EndPoint?: string;
   Data?: {
     clients?: number;
     sv_maxclients?: number;
@@ -186,18 +186,16 @@ type SingleResponse = {
     players?: { name?: string; ping?: number }[];
     vars?: Record<string, string>;
     iconVersion?: number;
-    upvotePower?: number;
     ownerName?: string;
-    ownerAvatar?: string;
     ownerProfile?: string;
-    lastSeen?: string;
   };
 };
 
 /** A Cfx.re server by join code, whichever game it belongs to. */
 export async function getCfxServer(id: string): Promise<ServerDetail | null> {
   "use cache";
-  if (!/^[a-z0-9]{3,12}$/i.test(id)) {
+  // Join codes are lower case. Accepting other cases would slip past hidden flags, which match exactly.
+  if (!/^[a-z0-9]{3,12}$/.test(id)) {
     cacheLife("max");
     return null;
   }
@@ -229,8 +227,6 @@ export async function getCfxServer(id: string): Promise<ServerDetail | null> {
       mapname: d.mapname ?? "",
       iconVersion: d.iconVersion ?? 0,
       vars,
-      upvotePower: d.upvotePower ?? 0,
-      burstPower: 0,
     },
     game,
   );
@@ -250,17 +246,14 @@ export async function getCfxServer(id: string): Promise<ServerDetail | null> {
     owner: d.ownerName
       ? {
           name: cleanText(d.ownerName),
-          avatar: d.ownerAvatar && SAFE_URL.test(d.ownerAvatar) ? d.ownerAvatar : null,
           profile: d.ownerProfile && SAFE_URL.test(d.ownerProfile) ? d.ownerProfile : null,
         }
       : null,
     ...playerListOf(d.players ?? []),
     details,
-    highlight: null,
-    addons: resources.length ? { label: "Resources", items: resources.map((name) => ({ name })) } : null,
+    addons: resources.length ? { items: resources } : null,
     connect: { label: `Connect in ${GAMES[game].name}`, href: `${CFX[game].protocol}://connect/cfx.re/join/${id}` },
-    address: { text: `cfx.re/join/${id}`, href: `https://cfx.re/join/${id}` },
-    joinHint: null,
+    address: `cfx.re/join/${id}`,
     discord: summary.discord ?? null,
   };
 }

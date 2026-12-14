@@ -33,7 +33,7 @@ The table is in the `reviews` schema (`db/reviews.sql`, applied as migrations `m
    `ServerDetail` (connect link or address, details rows, resources). Server ids must be URL-safe.
 3. Register it in the `PROVIDERS` map in `src/lib/servers.ts`.
 
-Navigation, the home page, the game pages, server pages and the API all pick the new game up from that list.
+Navigation, the home page, the game pages and server pages all pick the new game up from that list.
 
 ## Boosting and Discord
 

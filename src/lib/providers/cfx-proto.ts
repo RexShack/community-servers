@@ -18,8 +18,6 @@ export type RawServer = {
   mapname: string;
   iconVersion: number;
   vars: Record<string, string>;
-  upvotePower: number;
-  burstPower: number;
 };
 
 const decoder = new TextDecoder();
@@ -125,12 +123,6 @@ function readServerData(buf: Uint8Array, start: number, end: number, out: RawSer
         out.vars[k] = v;
         break;
       }
-      case 17:
-        out.upvotePower = toInt32(r.varint());
-        break;
-      case 19:
-        out.burstPower = toInt32(r.varint());
-        break;
       default:
         r.skip(wt);
     }
@@ -147,8 +139,6 @@ export function decodeServer(buf: Uint8Array, start: number, end: number): RawSe
     mapname: "",
     iconVersion: 0,
     vars: {},
-    upvotePower: 0,
-    burstPower: 0,
   };
   const r = new Reader(buf, start, end);
   while (!r.eof()) {

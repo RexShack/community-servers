@@ -17,6 +17,7 @@ export async function BoostPanel({ game, id }: { game: GameId; id: string }) {
   const needsDiscord = discord ? (await getMembership(discord)) === "not_member" : false;
   return (
     <BoostButton
+      key={`${game}/${id}`}
       game={game}
       id={id}
       count={counts[id] ?? 0}

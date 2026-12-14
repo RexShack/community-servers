@@ -127,28 +127,17 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
                 {server.connect.label}
               </a>
             )}
-            {server.address &&
-              (server.address.copy ? (
-                <CopyButton
-                  text={server.address.text}
-                  className="rounded-lg border border-border-strong px-4 py-2.5 text-center text-xs text-foreground transition hover:bg-surface-2"
-                />
-              ) : (
-                <a
-                  href={server.address.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-lg border border-border-strong px-4 py-2.5 text-center font-mono text-xs text-muted transition hover:bg-surface-2 hover:text-foreground"
-                >
-                  {server.address.text}
-                </a>
-              ))}
+            {server.address && (
+              <CopyButton
+                text={server.address}
+                className="rounded-lg border border-border-strong px-4 py-2.5 text-center text-xs text-foreground transition hover:bg-surface-2"
+              />
+            )}
             {server.discord && (
               <a href={server.discord} target="_blank" rel="noopener noreferrer nofollow" className={secondary}>
                 Discord ↗
               </a>
             )}
-            {server.joinHint && <p className="text-xs leading-relaxed text-subtle">{server.joinHint}</p>}
           </div>
         </div>
       </div>
@@ -157,11 +146,7 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
         <Stat label="Players online" value={formatNumber(server.players)} />
         <Stat label="Capacity" value={server.maxPlayers ? formatNumber(server.maxPlayers) : "—"} hint={fill !== null ? `${fill}% full` : undefined} />
         <Stat label={`${game.name} rank`} value={rank ? `#${rank}` : "—"} hint={rank ? "By players online" : `Outside the top ${TOP_N}`} />
-        {server.highlight ? (
-          <Stat label={server.highlight.label} value={server.highlight.value} hint={server.highlight.hint} />
-        ) : (
-          <Stat label="Map" value={server.mapname || "—"} />
-        )}
+        <Stat label="Map" value={server.mapname || "—"} />
       </div>
 
       <div className="mt-6">
@@ -253,29 +238,17 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
       {server.addons && (
         <details className="group mt-6 overflow-hidden rounded-xl border border-border bg-surface">
           <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-sm font-semibold">
-            <span>{server.addons.label}</span>
+            <span>Resources</span>
             <span className="font-mono text-xs font-normal text-muted">
               {formatNumber(server.addons.items.length)} <span className="ml-1 inline-block transition group-open:rotate-180">▾</span>
             </span>
           </summary>
           <div className="flex flex-wrap gap-1.5 border-t border-border p-5">
-            {server.addons.items.map((r, i) =>
-              r.href ? (
-                <a
-                  key={`${r.name}-${i}`}
-                  href={r.href}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="rounded border border-border bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted transition hover:border-border-strong hover:text-foreground"
-                >
-                  {r.name} ↗
-                </a>
-              ) : (
-                <span key={`${r.name}-${i}`} className="rounded border border-border bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted">
-                  {r.name}
-                </span>
-              ),
-            )}
+            {server.addons.items.map((name, i) => (
+              <span key={`${name}-${i}`} className="rounded border border-border bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted">
+                {name}
+              </span>
+            ))}
           </div>
         </details>
       )}

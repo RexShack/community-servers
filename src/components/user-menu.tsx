@@ -4,18 +4,13 @@ import { getMember, memberProfile } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/env";
 import { signOut } from "@/app/auth/actions";
 import { getAdmin } from "@/lib/admin/auth";
+import { SignInLink } from "./sign-in-link";
 
 /** Header sign-in link, or the member's name with a sign-out button. Reads cookies: keep it in Suspense. */
 export async function UserMenu() {
   if (!AUTH_ENABLED) return null;
   const user = await getMember();
-  if (!user) {
-    return (
-      <Link href="/login" prefetch={false} className="rounded-md border border-border-strong px-3 py-1.5 text-sm transition hover:bg-surface-2">
-        Sign in
-      </Link>
-    );
-  }
+  if (!user) return <SignInLink />;
   const { name, avatar } = memberProfile(user);
   const admin = await getAdmin();
   return (

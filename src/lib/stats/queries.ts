@@ -21,8 +21,6 @@ export type ServerStats = {
   week: Point[];
   /** Daily averages for the last 30 days. */
   month: Point[];
-  /** Best rank per day for the last 30 days. */
-  rankByDay: Point[];
   summary: {
     peak7d: number | null;
     peakAt: string | null;
@@ -56,9 +54,9 @@ export async function getServerStats(game: GameId, extId: string): Promise<Serve
         const [day, week, month, summary, rankAgo, byHour] = await Promise.all([
           db`select taken_at as t, players as v from stats.sample
              where server_id = ${id} and taken_at > now() - interval '24 hours' order by taken_at`,
-          db`select hour as t, avg_players as v, best_rank from stats.hourly
+          db`select hour as t, avg_players as v from stats.hourly
              where server_id = ${id} and hour > now() - interval '7 days' order by hour`,
-          db`select day as t, avg_players as v, best_rank from stats.daily
+          db`select day as t, avg_players as v from stats.daily
              where server_id = ${id} and day > (now() - interval '30 days')::date order by day`,
           db`select max(peak_players) as peak,
                sum(avg_players * online) / nullif(sum(online) filter (where avg_players is not null), 0) as avg,
@@ -88,7 +86,6 @@ export async function getServerStats(game: GameId, extId: string): Promise<Serve
           day: day.map((p) => ({ t: iso(p.t), v: num(p.v) })),
           week: week.map((p) => ({ t: iso(p.t), v: num(p.v) })),
           month: month.map((p) => ({ t: iso(p.t), v: num(p.v) })),
-          rankByDay: month.map((p) => ({ t: iso(p.t), v: num(p.best_rank) })),
           summary: {
             peak7d: num(s.peak),
             peakAt: s.peak_at ? iso(s.peak_at) : null,

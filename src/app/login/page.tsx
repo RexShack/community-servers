@@ -7,7 +7,7 @@ import { DISCORD_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to boost your favourite community servers.",
+  description: "Sign in to boost and review your favourite community servers.",
   robots: { index: false },
 };
 
@@ -15,10 +15,10 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
       <div className="panel-edge rounded-xl border border-border bg-surface p-6 sm:p-8">
-        <h1 className="text-2xl font-bold">Sign in to boost servers</h1>
+        <h1 className="text-2xl font-bold">Sign in to boost and review</h1>
         <p className="mt-2 text-sm text-muted">
           Members get {FREE_BOOSTS_PER_DAY} free boosts every day. Put them all on one server or share them out. Boosts
-          from the last {BOOST_WINDOW_DAYS} days decide the &ldquo;Most boosted&rdquo; ranking. To boost you also need to be in{" "}
+          from the last {BOOST_WINDOW_DAYS} days decide the &ldquo;Most boosted&rdquo; ranking. You can also review servers. To boost or review you need to be in{" "}
           <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">our Discord server</a>.
         </p>
         <div className="mt-6">

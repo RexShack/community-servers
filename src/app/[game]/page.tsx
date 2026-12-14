@@ -140,7 +140,7 @@ async function Rankings({
     getTrending(game),
     getReviewStats(game),
   ]);
-  if (data.error) return <DataError source={GAMES[game].source.name} message={data.error} />;
+  if (data.error) return <DataError source={GAMES[game].source.name} />;
   // Movement since yesterday, when there's a day of history to compare with.
   const ranked = before
     ? data.servers.map((s) => ({ ...s, rankChange: before[s.id] ? before[s.id] - s.rank : null }))

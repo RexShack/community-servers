@@ -1,9 +1,8 @@
-export function DataError({ source, message }: { source: string; message: string }) {
+export function DataError({ source }: { source: string }) {
   return (
     <div className="rounded-xl border border-border bg-surface px-6 py-10 text-center">
       <p className="font-medium">The {source} server list didn&apos;t respond.</p>
       <p className="mt-1 text-sm text-muted">This usually clears up within a minute. Try refreshing shortly.</p>
-      <p className="mt-4 font-mono text-xs text-subtle">{message}</p>
     </div>
   );
 }

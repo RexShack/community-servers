@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { DiscordIcon } from "./discord-icon";
+import { safePath } from "@/lib/safe-path";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { AUTH_ENABLED } from "@/lib/supabase/env";
 
@@ -10,8 +11,7 @@ export function DiscordSignIn() {
   const params = useSearchParams();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(params.get("error") ? "Sign-in didn't complete. Please try again." : "");
-  const raw = params.get("next") ?? "/";
-  const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+  const next = safePath(params.get("next"));
 
   async function signIn() {
     setBusy(true);

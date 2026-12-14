@@ -1,7 +1,7 @@
 // Client-safe metadata for every game the site ranks. To add a game:
 //   1. add its id and metadata here,
 //   2. write a provider in src/lib/providers/ (see types.ts) and register it in src/lib/servers.ts.
-// Pages, navigation, the API and the home page all read from this list.
+// Pages, navigation and the home page all read from this list.
 
 export type GameId = "redm" | "fivem";
 
