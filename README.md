@@ -1,28 +1,24 @@
 # GGShard
 
-Live rankings of community game servers for **RedM** (Red Dead Redemption 2), **FiveM** (GTA V), **Rust**, **DayZ**, **Valheim** and **7 Days to Die**.
+Live rankings of community game servers for **RedM** (Red Dead Redemption 2) and **FiveM** (GTA V).
 
 - Home page with the top 10 of each game and live player totals
-- Full ranking per game (`/redm`, `/fivem`, `/rust`, `/dayz`, `/valheim`, `/7dtd`) with search, tag and language filters, and sorting
-- A page per server (`/<game>/<id>`) with connect details, players, tags and resources or mods.
+- Full ranking per game (`/redm`, `/fivem`) with search, tag and language filters, and sorting
+- A page per server (`/<game>/<id>`) with connect details, players, tags and resources.
   Old `/server/<cfx join code>` links redirect to the new address.
 
-Rust, Valheim and 7 Days to Die need a free Steam Web API key in `STEAM_API_KEY` (get one at https://steamcommunity.com/dev/apikey); without it those games show as unavailable and the rest works. Stats history needs the Supabase database (`POSTGRES_URL`). Each source is cached with `"use cache"` for a few minutes.
+Stats history needs the Supabase database (`POSTGRES_URL`). Each source is cached with `"use cache"` for a few minutes.
 
 | Game | Source | Provider |
 |---|---|---|
 | RedM, FiveM | Public Cfx.re server list stream (protobuf) | `src/lib/providers/cfx.ts` |
-| DayZ | Public [DZSA Launcher](https://dayzsalauncher.com) server list, no API key. Official and passworded servers are left out | `src/lib/providers/dayz.ts` |
-| Rust | Steam master server via the Steam Web API (app 252490). Needs `STEAM_API_KEY`. Player counts, queue, wipe date and tags are read from what each server reports about itself. Facepunch servers are left out | `src/lib/providers/rust.ts` |
-| Valheim | Steam master server via the Steam Web API (app 892970). Needs `STEAM_API_KEY`. Crossplay (PlayFab) servers are not in Steam’s list, so they are missing | `src/lib/providers/valheim.ts` |
-| 7 Days to Die | Steam master server via the Steam Web API (`IGameServersService/GetServerList`, app 251570). Needs `STEAM_API_KEY`. There are no official servers. Steam has no password flag for this game, so passworded servers stay in. Servers with players and empty servers are fetched separately because Steam caps a reply at 10,000. Player counts exclude bots | `src/lib/providers/7dtd.ts` |
 
 ## Adding a game
 
 1. Add the game's id and metadata (name, accent colour, data source) to `src/lib/games.ts`.
 2. Write a provider in `src/lib/providers/` that implements `GameProvider` from `providers/types.ts`:
    `getRanking(game)` returns the top servers mapped to `ServerSummary`, and `getServer(game, id)` returns a
-   `ServerDetail` (connect link or address, details rows, mods/resources). Server ids must be URL-safe.
+   `ServerDetail` (connect link or address, details rows, resources). Server ids must be URL-safe.
 3. Register it in the `PROVIDERS` map in `src/lib/servers.ts`.
 
 Navigation, the home page, the game pages, server pages and the API all pick the new game up from that list.

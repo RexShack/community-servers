@@ -4,10 +4,6 @@ import type { GameRanking, ServerDetail } from "./types";
 import { getServerFlags } from "./site-content/queries";
 import type { GameProvider, Snapshot } from "./providers/types";
 import { cfxProvider } from "./providers/cfx";
-import { dayzProvider } from "./providers/dayz";
-import { sdtdProvider } from "./providers/7dtd";
-import { rustProvider } from "./providers/rust";
-import { valheimProvider } from "./providers/valheim";
 
 export type { GameRanking, ServerDetail, ServerSummary } from "./types";
 export { TOP_N } from "./providers/types";
@@ -15,10 +11,6 @@ export { TOP_N } from "./providers/types";
 const PROVIDERS: Record<GameId, GameProvider> = {
   redm: cfxProvider,
   fivem: cfxProvider,
-  dayz: dayzProvider,
-  "7dtd": sdtdProvider,
-  rust: rustProvider,
-  valheim: valheimProvider,
 };
 
 /** The ranking as the data source has it, including hidden servers. For /admin only. */

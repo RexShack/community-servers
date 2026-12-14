@@ -54,7 +54,7 @@ export type ServerDetail = ServerSummary & {
   details: { label: string; value: string }[];
   /** The fourth stat tile (after players, capacity and rank). */
   highlight: { label: string; value: string; hint?: string } | null;
-  /** Resources (Cfx.re) or mods (DayZ). */
+  /** Resources the server runs. */
   addons: { label: string; items: { name: string; href?: string }[] } | null;
   /** Primary "Connect" button, when the game has a launch link. */
   connect: { label: string; href: string } | null;

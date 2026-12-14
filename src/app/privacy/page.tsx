@@ -123,8 +123,7 @@ const sections = [
     body: (
       <>
         <p>
-          Server listings come from public sources: the Cfx.re server list (RedM and FiveM), the DZSA Launcher list
-          (DayZ) and the Steam Web API (Rust, Valheim and 7 Days to Die). We store aggregate statistics about servers, such as player
+          Server listings come from the public Cfx.re server list (RedM and FiveM). We store aggregate statistics about servers, such as player
           counts and rank over time. These statistics don&apos;t contain information about individual players.
         </p>
         <p>

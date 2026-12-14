@@ -3,7 +3,7 @@
 //   2. write a provider in src/lib/providers/ (see types.ts) and register it in src/lib/servers.ts.
 // Pages, navigation, the API and the home page all read from this list.
 
-export type GameId = "redm" | "fivem" | "dayz" | "7dtd" | "rust" | "valheim";
+export type GameId = "redm" | "fivem";
 
 export type GameMeta = {
   id: GameId;
@@ -12,8 +12,6 @@ export type GameMeta = {
   /** The base game, shown as a subtitle. */
   title: string;
   accent: string;
-  /** A limit of the data that visitors should know about, shown on the ranking page. */
-  note?: string;
   /** Where the live data comes from, shown in the UI. */
   source: { name: string; url: string };
 };
@@ -33,39 +31,10 @@ export const GAMES: Record<GameId, GameMeta> = {
     accent: "#f59e0b",
     source: { name: "Cfx.re", url: "https://cfx.re/" },
   },
-  dayz: {
-    id: "dayz",
-    name: "DayZ",
-    title: "DayZ",
-    accent: "#65a30d",
-    source: { name: "DZSA Launcher", url: "https://dayzsalauncher.com/" },
-  },
-  rust: {
-    id: "rust",
-    name: "Rust",
-    title: "Rust",
-    accent: "#14b8a6",
-    source: { name: "Steam", url: "https://store.steampowered.com/" },
-  },
-  valheim: {
-    id: "valheim",
-    name: "Valheim",
-    title: "Valheim",
-    accent: "#3b82f6",
-    note: "Crossplay servers aren't in Steam's list, so they don't appear here.",
-    source: { name: "Steam", url: "https://store.steampowered.com/" },
-  },
-  "7dtd": {
-    id: "7dtd",
-    name: "7 Days to Die",
-    title: "7 Days to Die",
-    accent: "#dc2626",
-    source: { name: "Steam", url: "https://store.steampowered.com/" },
-  },
 };
 
 /** Display order across the site. */
-export const GAME_IDS: GameId[] = ["redm", "fivem", "rust", "dayz", "valheim", "7dtd"];
+export const GAME_IDS: GameId[] = ["redm", "fivem"];
 
 export function isGameId(v: string): v is GameId {
   return Object.hasOwn(GAMES, v);

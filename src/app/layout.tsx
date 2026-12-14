@@ -128,7 +128,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <div className="border-t border-border">
             <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
-              Not affiliated with Cfx.re, Rockstar Games, Facepunch Studios, Iron Gate, Coffee Stain, Take-Two Interactive, Bohemia Interactive, DZSA Launcher, The Fun Pimps or Valve. Server names and images belong to
+              Not affiliated with Cfx.re, Rockstar Games or Take-Two Interactive. Server names and images belong to
               their owners.
             </p>
           </div>

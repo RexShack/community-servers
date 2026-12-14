@@ -101,7 +101,7 @@ function Lobby({
         </span>
         {updated && <span className="text-subtle">{updated}</span>}
       </p>
-      <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <ul className="mt-4 grid grid-cols-2 gap-3">
         {order.map((id) => {
           const g = GAMES[id];
           const t = games?.[id];
