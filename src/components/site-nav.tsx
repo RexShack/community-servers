@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GAMES, GAME_IDS } from "@/lib/games";
 
-const LINKS = [{ href: "/", label: "Overview" }, ...GAME_IDS.map((id) => ({ href: `/${id}`, label: GAMES[id].name })), { href: "/guide", label: "Guide" }];
+const LINKS = [{ href: "/", label: "Overview" }, ...GAME_IDS.map((id) => ({ href: `/${id}`, label: GAMES[id].name })), { href: "/rising", label: "Rising" }, { href: "/guide", label: "Guide" }];
 
 export function SiteNav() {
   const pathname = usePathname();

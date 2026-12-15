@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -10,9 +11,8 @@ import { MiniServerRow } from "@/components/server-row";
 import { DataError, ListSkeleton } from "@/components/data-error";
 import { UpdatedAgo } from "@/components/updated-ago";
 import { GameInsights } from "@/components/game-insights";
-import { getRanksDayAgo, getTrending } from "@/lib/stats/queries";
-import { getBoostCounts } from "@/lib/boosts/queries";
-import { getReviewStats } from "@/lib/reviews/queries";
+import { getListing } from "@/lib/listing";
+import { categoriesFor, MIN_INDEXED } from "@/lib/categories";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, pageMetadata } from "@/lib/site";
@@ -133,24 +133,8 @@ async function Rankings({
   await connection();
   // ?sort=trending (linked from the home page's "Trending now") opens the table on that sort.
   const initialSort = (await searchParams).sort === "trending" ? "trending" : undefined;
-  const [data, before, boosts, trending, reviews] = await Promise.all([
-    getRanking(game),
-    getRanksDayAgo(game),
-    getBoostCounts(game),
-    getTrending(game),
-    getReviewStats(game),
-  ]);
+  const { data, servers, trending } = await getListing(game);
   if (data.error) return <DataError source={GAMES[game].source.name} />;
-  // Movement since yesterday, when there's a day of history to compare with.
-  const ranked = before
-    ? data.servers.map((s) => ({ ...s, rankChange: before[s.id] ? before[s.id] - s.rank : null }))
-    : data.servers;
-  // Member boosts, for the "Most boosted" sort and the badge on each row.
-  // Trending growth, for the "Trending" sort and the badge on each row.
-  const trend = new Map(
-    (trending?.servers ?? []).map((t, i) => [t.id, { change: t.change, place: i + 1 }] as const),
-  );
-  const servers = ranked.map((s) => ({ ...s, boosts: boosts[s.id] ?? 0, trending: trend.get(s.id), reviews: reviews[s.id] }));
   const list = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -182,6 +166,21 @@ async function Rankings({
         initialSort={trending ? initialSort : undefined}
         trendingNote={trending ? `average players, last ${trending.window} vs ${trending.versus}` : null}
       />
+      <nav aria-label={`Browse ${GAMES[game].name} servers`} className="mt-10">
+        <h2 className="text-sm font-semibold">Browse {GAMES[game].name} servers by</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {categoriesFor(game)
+            .map((c) => ({ c, n: servers.filter(c.match).length }))
+            .filter((x) => x.n >= MIN_INDEXED)
+            .map(({ c, n }) => (
+              <li key={c.slug}>
+                <Link href={`/${game}/servers/${c.slug}`} className="rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-muted transition hover:border-border-strong hover:text-foreground">
+                  {c.label} <span className="text-subtle">({n})</span>
+                </Link>
+              </li>
+            ))}
+        </ul>
+      </nav>
     </>
   );
 }

@@ -19,6 +19,18 @@ export type ServerSummary = {
   discord?: string | null;
   /** Picked out by an admin. */
   featured?: boolean;
+  /** Framework id from FRAMEWORKS (server-meta.ts), read from its tags or set by the owner. */
+  framework?: string;
+  /** Play style ids from STYLES (server-meta.ts). */
+  styles?: string[];
+  /** true = whitelisted, false = open, undefined = unknown. */
+  whitelist?: boolean;
+  /** Owner says voice chat is required (claimed pages only). */
+  voice?: boolean;
+  /** The owner has proven they run this server and can customise its page. */
+  verified?: boolean;
+  /** First seen in the ranking within the last week (needs a week of history). */
+  isNew?: boolean;
   /** Member boosts in the last BOOST_WINDOW_DAYS days (0 until merged in by withBoosts). */
   boosts: number;
   /** Average member rating and how many reviews it's from. undefined = no reviews. */
@@ -61,6 +73,8 @@ export type ServerDetail = ServerSummary & {
   /** Join address, shown with a copy button. */
   address: string | null;
   discord: string | null;
+  /** Owner's website, from a claimed page. */
+  website?: string | null;
 };
 
 export function emptyRanking(game: GameId, error: string | null): GameRanking {

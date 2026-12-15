@@ -12,6 +12,9 @@ import { BoostPanel, BoostPanelFallback } from "@/components/boost-panel";
 import { ReportSection } from "@/components/report-section";
 import { Reviews } from "@/components/reviews";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ShareEmbed } from "@/components/share-embed";
+import { ManageLink } from "@/components/manage-link";
+import { frameworkLabel, styleLabel } from "@/lib/server-meta";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, clip, pageMetadata } from "@/lib/site";
 
@@ -115,6 +118,21 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
                 <span className="live-dot h-1.5 w-1.5 rounded-full bg-live" />
                 Online
               </span>
+              {server.verified && (
+                <span className="rounded-md bg-live/15 px-2 py-0.5 font-medium text-live" title="The owner has proven they run this server">
+                  ✓ Verified owner
+                </span>
+              )}
+              {server.framework && <span className="rounded-md border border-border bg-surface-2 px-2 py-0.5 text-muted">{frameworkLabel(server.framework)}</span>}
+              {server.styles?.map((s) => (
+                <span key={s} className="rounded-md border border-border bg-surface-2 px-2 py-0.5 text-muted">{styleLabel(s)}</span>
+              ))}
+              {server.whitelist !== undefined && (
+                <span className="rounded-md border border-border bg-surface-2 px-2 py-0.5 text-muted">{server.whitelist ? "Whitelisted" : "Open"}</span>
+              )}
+              {server.voice !== undefined && (
+                <span className="rounded-md border border-border bg-surface-2 px-2 py-0.5 text-muted">{server.voice ? "Voice required" : "Voice optional"}</span>
+              )}
             </div>
             <h1 className="mt-3 text-2xl font-bold sm:text-4xl">{server.name}</h1>
             {server.description && <p className="mt-1.5 max-w-2xl text-muted">{server.description}</p>}
@@ -137,6 +155,11 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
             {server.discord && (
               <a href={server.discord} target="_blank" rel="noopener noreferrer nofollow" className={secondary}>
                 Discord ↗
+              </a>
+            )}
+            {server.website && (
+              <a href={server.website} target="_blank" rel="noopener noreferrer nofollow" className={secondary}>
+                Website ↗
               </a>
             )}
           </div>
@@ -219,6 +242,10 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
             </dl>
           </section>
 
+          <Suspense fallback={null}>
+            <ManageLink game={server.game} id={server.id} />
+          </Suspense>
+
           {server.tags.length > 0 && (
             <section className="overflow-hidden rounded-xl border border-border bg-surface">
               <header className="border-b border-border px-5 py-3.5">
@@ -253,6 +280,8 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
           </div>
         </details>
       )}
+
+      <ShareEmbed game={server.game} id={server.id} name={server.name} />
 
       <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-xl border border-border bg-surface" />}>
         <Reviews game={server.game} id={server.id} />

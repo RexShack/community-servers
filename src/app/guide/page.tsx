@@ -56,8 +56,15 @@ const sections = [
             <strong>Search</strong> by name, description, tag, map or game mode.
           </li>
           <li>
-            <strong>Language</strong> and <strong>popular tags</strong> filter the list. Use &ldquo;Clear filters&rdquo;
-            to start again.
+            <strong>Language</strong>, <strong>framework</strong> (RSG, VORP, QBCore, ESX and more),{" "}
+            <strong>play style</strong>, <strong>whitelist</strong> and <strong>popular tags</strong> filter the list. The
+            framework, style and whitelist filters come from what servers publish, or from the owner if they have
+            claimed the page, so a few servers may be missing. <strong>New this week</strong> shows servers that only
+            just reached the ranking. Use &ldquo;Clear filters&rdquo; to start again.
+          </li>
+          <li>
+            Each game also has ready-made lists, such as English servers or RSG servers, linked under its ranking. The{" "}
+            <Link href="/rising">Rising</Link> page shows the fastest growing and newest servers.
           </li>
           <li>
             <strong>Most players</strong> is the normal ranking.
@@ -210,7 +217,44 @@ const sections = [
           <li>Include your Discord invite in your server&apos;s published details to get the Discord link.</li>
           <li>
             Share your server page with your community so they can boost and review it. Don&apos;t offer rewards for
-            either.
+            reviews.
+          </li>
+        </ul>
+        <h3>Claim your page</h3>
+        <p>
+          Open your server&apos;s page and choose &ldquo;Own this server? Claim it&rdquo;. You prove you run the server by
+          adding one line to its <code>server.cfg</code> (<code>sets ggshard_verify &quot;your-code&quot;</code>), which
+          appears in the public server list. Once verified you get a &ldquo;Verified owner&rdquo; badge and can set your
+          own description, Discord invite, website, banner, framework, play style, whitelist and voice details.
+        </p>
+        <h3>Badges and widgets</h3>
+        <p>
+          Every server page has copy-paste code for a live badge (Markdown, HTML or BBCode) and an iframe widget with a
+          Join button. They update every few minutes, so they are safe to put in a README, a Tebex store or your
+          website.
+        </p>
+        <h3>Vote webhook and API</h3>
+        <p>
+          Members can boost your server every day. From the manage page you can have each boost sent to you, to
+          reward voters in game. Boosting is free for members, so rewards are fine here, but never charge for them.
+        </p>
+        <ul>
+          <li>
+            <strong>Discord:</strong> paste a Discord channel webhook URL and each vote appears as a message.
+          </li>
+          <li>
+            <strong>Your own code:</strong> use any public <code>https://</code> URL. We send a JSON{" "}
+            <code>POST</code> with <code>event</code> (<code>vote</code> or <code>test</code>), <code>game</code>,{" "}
+            <code>server</code> (<code>id</code>, <code>name</code>, <code>url</code>), <code>voter</code> (
+            <code>discord_id</code>, <code>name</code>) and <code>timestamp</code>. The{" "}
+            <code>X-GGShard-Signature</code> header is <code>sha256=</code> and the HMAC-SHA256 (hex) of{" "}
+            <code>{"<X-GGShard-Timestamp>.<body>"}</code> using the signing secret from the manage page. Check it, and
+            reject old timestamps.
+          </li>
+          <li>
+            <strong>Check a player:</strong> <code>GET /api/v1/votes/&lt;discord id&gt;</code> with{" "}
+            <code>Authorization: Bearer &lt;your API key&gt;</code> returns <code>voted</code> (in the last 24 hours),{" "}
+            <code>votes_24h</code>, <code>votes_{BOOST_WINDOW_DAYS}d</code> and <code>last_vote_at</code>.
           </li>
         </ul>
       </>

@@ -8,7 +8,7 @@ import { AUTH_ENABLED, SUPABASE_KEY, SUPABASE_URL } from "../supabase/env";
 export const MODERATION_TAG = "moderation";
 export const ANNOUNCEMENT_TAG = "announcement";
 
-async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T[]> {
+export async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T[]> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },

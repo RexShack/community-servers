@@ -2,6 +2,7 @@
 import { GAME_IDS, type GameId } from "./games";
 import type { GameRanking, ServerDetail } from "./types";
 import { getServerFlags } from "./site-content/queries";
+import { applyProfile, getProfiles } from "./claims/queries";
 import type { GameProvider, Snapshot } from "./providers/types";
 import { cfxProvider } from "./providers/cfx";
 
@@ -20,13 +21,13 @@ export function getUnmoderatedRanking(game: GameId): Promise<GameRanking> {
 
 /** Live ranking for one game, without hidden servers. Never throws: check `error`. */
 export async function getRanking(game: GameId): Promise<GameRanking> {
-  const [ranking, flags] = await Promise.all([getUnmoderatedRanking(game), getServerFlags(game)]);
-  if (!flags.hidden.length && !flags.featured.length) return ranking;
+  const [ranking, flags, profiles] = await Promise.all([getUnmoderatedRanking(game), getServerFlags(game), getProfiles(game)]);
+  if (!flags.hidden.length && !flags.featured.length && Object.keys(profiles).length === 0) return ranking;
   const hidden = new Set(flags.hidden);
   const featured = new Set(flags.featured);
   const servers = ranking.servers
     .filter((s) => !hidden.has(s.id))
-    .map((s, i) => ({ ...s, rank: i + 1, featured: featured.has(s.id) }));
+    .map((s, i) => ({ ...applyProfile(s, profiles[s.id]), rank: i + 1, featured: featured.has(s.id) }));
   return { ...ranking, servers };
 }
 
@@ -38,8 +39,16 @@ export async function getAllRankings(): Promise<Record<GameId, GameRanking>> {
 
 /** One server, or null when it's offline or hidden. */
 export async function getServer(game: GameId, id: string): Promise<ServerDetail | null> {
-  const [server, flags] = await Promise.all([PROVIDERS[game].getServer(game, id), getServerFlags(game)]);
-  return server && !flags.hidden.includes(server.id) ? server : null;
+  const [server, flags, profiles] = await Promise.all([PROVIDERS[game].getServer(game, id), getServerFlags(game), getProfiles(game)]);
+  if (!server || flags.hidden.includes(server.id)) return null;
+  const profile = profiles[server.id];
+  if (!profile) return server;
+  return {
+    ...applyProfile(server, profile),
+    banner: profile.banner || server.banner,
+    discord: profile.discord || server.discord,
+    website: profile.website || null,
+  };
 }
 
 /** Uncached ranking plus every online server, for the stats collector. */

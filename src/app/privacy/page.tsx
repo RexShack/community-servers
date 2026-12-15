@@ -110,6 +110,13 @@ const sections = [
           Discord, and in some channels it also shows your Discord name.
         </p>
         <p>
+          Owners can claim their server&apos;s page by proving they run it. An owner who has set up a vote webhook or a
+          vote API key receives your Discord name and Discord user ID when you boost <em>their</em> server, and can ask us
+          whether a given Discord ID has boosted it. They only get this for their own server, and it is how they can
+          reward voters in game. If you don&apos;t want that, don&apos;t boost servers that show a &ldquo;Verified owner&rdquo;
+          badge. Owners are responsible for how they use it.
+        </p>
+        <p>
           Site admins can see boost records with the Discord name and ID of the member, so they can deal with abuse. If
           we ban an account from boosting, we keep its Discord ID and the reason until the ban is lifted, even if the
           account is deleted.

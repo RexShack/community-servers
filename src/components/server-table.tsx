@@ -3,6 +3,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import type { ServerSummary } from "@/lib/servers";
 import { langName, langOf } from "@/lib/format";
+import { FRAMEWORKS, STYLES } from "@/lib/server-meta";
 import { ServerRow, TableHeader } from "./server-row";
 
 export type Sort = "players" | "trending" | "fill" | "boosts";
@@ -29,6 +30,10 @@ export function ServerTable({
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const [lang, setLang] = useState("");
+  const [framework, setFramework] = useState("");
+  const [style, setStyle] = useState("");
+  const [access, setAccess] = useState<"" | "open" | "whitelist">("");
+  const [onlyNew, setOnlyNew] = useState(false);
   const [sort, setSort] = useState<Sort>(initialSort);
   const [limit, setLimit] = useState(PAGE);
   const q = useDeferredValue(query.trim().toLowerCase());
@@ -52,6 +57,20 @@ export function ServerTable({
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([code, n]) => ({ code, n, label: langName(code) }));
   }, [servers]);
 
+  // Only offer filters that match something in this list, with how many servers each has.
+  const frameworks = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of servers) if (s.framework) counts.set(s.framework, (counts.get(s.framework) ?? 0) + 1);
+    return FRAMEWORKS.filter((f) => counts.has(f.id)).map((f) => ({ ...f, n: counts.get(f.id)! })).sort((a, b) => b.n - a.n);
+  }, [servers]);
+  const styles = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of servers) for (const st of s.styles ?? []) counts.set(st, (counts.get(st) ?? 0) + 1);
+    return STYLES.filter((st) => counts.has(st.id)).map((st) => ({ ...st, n: counts.get(st.id)! })).sort((a, b) => b.n - a.n);
+  }, [servers]);
+  const hasNew = useMemo(() => servers.some((s) => s.isNew), [servers]);
+  const hasAccess = useMemo(() => servers.some((s) => s.whitelist !== undefined), [servers]);
+
   const filtered = useMemo(() => {
     let list = servers;
     if (q) {
@@ -66,6 +85,10 @@ export function ServerTable({
     }
     if (tag) list = list.filter((s) => s.tags.includes(tag));
     if (lang) list = list.filter((s) => langOf(s.locale) === lang);
+    if (framework) list = list.filter((s) => s.framework === framework);
+    if (style) list = list.filter((s) => s.styles?.includes(style));
+    if (access) list = list.filter((s) => (access === "whitelist" ? s.whitelist === true : s.whitelist === false));
+    if (onlyNew) list = list.filter((s) => s.isNew);
     if (sort === "fill") {
       const fill = (s: ServerSummary) => (s.maxPlayers > 0 ? s.players / s.maxPlayers : 0);
       list = [...list].sort((a, b) => fill(b) - fill(a) || b.players - a.players);
@@ -76,10 +99,11 @@ export function ServerTable({
       list = [...list].sort((a, b) => b.boosts - a.boosts || b.players - a.players);
     }
     return list;
-  }, [servers, q, tag, lang, sort]);
+  }, [servers, q, tag, lang, framework, style, access, onlyNew, sort]);
 
   const reset = () => setLimit(PAGE);
-  const hasFilters = Boolean(q || tag || lang);
+  const hasFilters = Boolean(q || tag || lang || framework || style || access || onlyNew);
+  const selectClass = "h-9 min-w-0 rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:border-border-strong";
 
   return (
     <div>
@@ -137,6 +161,42 @@ export function ServerTable({
         </div>
       </div>
 
+      {(frameworks.length > 0 || styles.length > 0 || hasAccess || hasNew) && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {frameworks.length > 0 && (
+            <select value={framework} onChange={(e) => { setFramework(e.target.value); reset(); }} aria-label="Framework" className={selectClass}>
+              <option value="">Any framework</option>
+              {frameworks.map((f) => <option key={f.id} value={f.id}>{f.label} ({f.n})</option>)}
+            </select>
+          )}
+          {styles.length > 0 && (
+            <select value={style} onChange={(e) => { setStyle(e.target.value); reset(); }} aria-label="Play style" className={selectClass}>
+              <option value="">Any play style</option>
+              {styles.map((st) => <option key={st.id} value={st.id}>{st.label} ({st.n})</option>)}
+            </select>
+          )}
+          {hasAccess && (
+            <select value={access} onChange={(e) => { setAccess(e.target.value as typeof access); reset(); }} aria-label="Whitelist" className={selectClass}>
+              <option value="">Open or whitelisted</option>
+              <option value="open">Open to everyone</option>
+              <option value="whitelist">Whitelisted</option>
+            </select>
+          )}
+          {hasNew && (
+            <button
+              onClick={() => { setOnlyNew(!onlyNew); reset(); }}
+              aria-pressed={onlyNew}
+              title="Servers that entered the ranking in the last 7 days"
+              className={`h-9 rounded-lg border px-3 text-sm transition-colors ${
+                onlyNew ? "border-accent/60 bg-accent/10 text-foreground" : "border-border bg-surface text-muted hover:border-border-strong hover:text-foreground"
+              }`}
+            >
+              New this week
+            </button>
+          )}
+        </div>
+      )}
+
       {topTags.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-xs text-subtle">Popular tags</span>
@@ -180,6 +240,10 @@ export function ServerTable({
                 setQuery("");
                 setTag(null);
                 setLang("");
+                setFramework("");
+                setStyle("");
+                setAccess("");
+                setOnlyNew(false);
                 reset();
               }}
               className="text-muted hover:text-foreground"

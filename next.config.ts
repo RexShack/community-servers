@@ -14,11 +14,12 @@ const nextConfig: NextConfig = {
       permanent: true,
     }));
   },
-  // Stop other sites framing pages with boost, review and admin buttons (clickjacking).
+  // Stop other sites framing pages with boost, review and admin buttons (clickjacking). The
+  // /embed widgets are the exception: owners put them on their own sites, and they only link out.
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: "/:path((?!embed/).*)",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },

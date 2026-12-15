@@ -74,6 +74,7 @@ export function BoostButton(p: Props) {
             From members in the last {p.windowDays} days
             {given > 0 && <> · you gave {given} today</>}
           </p>
+          <p className="mt-0.5 text-[11px] text-subtle">If the owner has claimed this server, they may be told your Discord name and ID.</p>
         </div>
       </div>
       <div className="flex flex-col items-stretch gap-2 sm:items-end">

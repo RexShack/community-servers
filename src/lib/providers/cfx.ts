@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { decodeStream, type RawServer } from "./cfx-proto";
 import { GAMES, type GameId } from "../games";
 import { cleanText, formatNumber } from "../format";
+import { inferMeta } from "../server-meta";
 import { discordUrl, emptyRanking, rankServers, type GameRanking, type ServerDetail, type ServerSummary } from "../types";
 import { TOP_N, type GameProvider, type OnlineMap, type Snapshot } from "./types";
 
@@ -73,7 +74,7 @@ function discordOf(vars: Record<string, string>, hostname: string) {
 function toSummary(s: RawServer, game: CfxGame): Omit<ServerSummary, "rank"> {
   const name = cleanText(s.vars.sv_projectName) || cleanText(s.hostname) || s.id;
   const description = cleanText(s.vars.sv_projectDesc) || (s.vars.sv_projectName ? cleanText(s.hostname) : "");
-  return {
+  const base = {
     id: s.id,
     name: name.slice(0, 120),
     description: description.slice(0, 250),
@@ -82,9 +83,16 @@ function toSummary(s: RawServer, game: CfxGame): Omit<ServerSummary, "rank"> {
     gametype: cleanText(s.gametype).slice(0, 40),
     mapname: cleanText(s.mapname).slice(0, 40),
     tags: parseTags(s.vars.tags),
+  };
+  const meta = inferMeta(game, base);
+  return {
+    ...base,
     locale: s.vars.locale && s.vars.locale !== "root-AQ" ? s.vars.locale : "",
     icon: iconUrl(s.id, s.vars, s.iconVersion),
     discord: discordOf(s.vars, s.hostname),
+    framework: meta.framework,
+    styles: meta.styles,
+    whitelist: meta.whitelist,
     boosts: 0,
     game,
   };
@@ -261,6 +269,23 @@ export async function getCfxServer(id: string): Promise<ServerDetail | null> {
     address: `cfx.re/join/${id}`,
     discord: summary.discord ?? null,
   };
+}
+
+/** The server's public convars straight from Cfx.re, never cached. Null when it is offline or unknown. */
+export async function fetchServerVars(id: string): Promise<Record<string, string> | null> {
+  if (!/^[a-z0-9]{3,12}$/.test(id)) return null;
+  for (const base of SINGLE_URLS) {
+    try {
+      const res = await fetch(base + encodeURIComponent(id), { headers: HEADERS, cache: "no-store", signal: AbortSignal.timeout(6000) });
+      if (res.status === 404) return null;
+      if (!res.ok) continue;
+      const json = (await res.json()) as SingleResponse;
+      return json.Data?.vars ?? null;
+    } catch {
+      // try the next host
+    }
+  }
+  return null;
 }
 
 export const cfxProvider: GameProvider = {

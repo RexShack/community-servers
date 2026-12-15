@@ -27,6 +27,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Pages and server actions only: skip static files, images, metadata files and API routes.
-    "/((?!_next/static|_next/image|api/|favicon.ico|icon.svg|robots.txt|sitemap.xml|.*opengraph-image.*|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)",
+    "/((?!_next/static|_next/image|api/|badge/|embed/|favicon.ico|icon.svg|robots.txt|sitemap.xml|.*opengraph-image.*|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)",
   ],
 };

@@ -9,6 +9,7 @@ import { getServer } from "../servers";
 import { sql, withTimeout } from "../db";
 import { getMember, memberProfile } from "../supabase/server";
 import { sendBoostAlert } from "./alerts";
+import { sendVoteWebhook } from "../claims/webhook";
 import { BOOSTS_TAG } from "./queries";
 import { discordId, getMembership } from "./membership";
 import { FREE_BOOSTS_PER_DAY, IP_BOOSTS_PER_DAY, MIN_DISCORD_ACCOUNT_AGE_DAYS } from "./config";
@@ -84,6 +85,8 @@ export async function boostServer(game: string, id: string): Promise<BoostResult
         updateTag(BOOSTS_TAG);
         // Sent after the reply, so Discord can never slow down or fail a boost.
         after(() => sendBoostAlert(server, memberProfile(user).name));
+        // The server's owner can get the vote too, to reward the player in game.
+        after(() => sendVoteWebhook(game, server.id, server.name, { discordId: discord, name: memberProfile(user).name }));
         return { ok: true, left };
       case "limit":
         return { ok: false, error: "You've used all your boosts for today. They reset at midnight UTC.", left: 0 };

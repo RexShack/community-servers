@@ -233,3 +233,35 @@ export async function getGameHistory(game: GameId): Promise<Point[] | null> {
     return null;
   }
 }
+
+/** How long a server counts as new. */
+const NEW_DAYS = 7;
+
+/**
+ * Servers that first entered the ranking within the last week and are still listed. null until
+ * the history is older than that, because before then every server would look new.
+ */
+export async function getNewServerIds(game: GameId): Promise<string[] | null> {
+  "use cache";
+  cacheStats();
+  const db = sql();
+  if (!db) return null;
+  try {
+    return await withTimeout(
+      (async () => {
+        const [span] = await db<{ days: number | null }[]>`
+          select extract(epoch from now() - min(first_seen)) / 86400 as days from stats.server where game = ${game}`;
+        if (Number(span?.days ?? 0) < NEW_DAYS + 1) return null;
+        const rows = await db<{ ext_id: string }[]>`
+          select ext_id from stats.server
+          where game = ${game} and first_seen > now() - make_interval(days => ${NEW_DAYS})
+            and last_ranked > now() - interval '1 hour'`;
+        return rows.map((r) => r.ext_id);
+      })(),
+    );
+  } catch (e) {
+    cacheLife("seconds");
+    console.error("getNewServerIds failed", e);
+    return null;
+  }
+}
