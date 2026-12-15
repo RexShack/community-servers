@@ -106,6 +106,9 @@ async function fetchStream(): Promise<Uint8Array> {
 
 type CfxParsed = { rankings: Record<CfxGame, GameRanking>; online: Record<CfxGame, OnlineMap> };
 
+/** Servers with this many slots or fewer are treated as dev/test servers and ignored. */
+const MIN_SLOTS = 5;
+
 function parseList(buf: Uint8Array): CfxParsed {
   const rankings = { redm: emptyRanking("redm", null), fivem: emptyRanking("fivem", null) };
   const online: Record<CfxGame, OnlineMap> = { redm: new Map(), fivem: new Map() };
@@ -115,6 +118,8 @@ function parseList(buf: Uint8Array): CfxParsed {
     const game = gameOf(raw.vars);
     // Hide servers that report impossible numbers.
     if (raw.clients < 0 || (raw.maxClients > 0 && raw.clients > raw.maxClients + 64)) continue;
+    // Ignore tiny servers (5 slots or fewer): they are almost always dev/test servers.
+    if (raw.maxClients > 0 && raw.maxClients <= MIN_SLOTS) continue;
     rankings[game].totals.servers += 1;
     rankings[game].totals.players += Math.max(0, raw.clients);
     online[game].set(raw.id, { players: Math.max(0, raw.clients), maxPlayers: Math.max(0, raw.maxClients) });
