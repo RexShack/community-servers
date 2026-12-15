@@ -10,16 +10,18 @@ const MESSAGES: Record<string, [string, boolean]> = {
   unbanned: ["Ban lifted.", false],
   bad: ["That input wasn't valid.", true],
   badlink: ["The link must start with https:// or /", true],
+  dismissed: ["Report dismissed.", false],
   isadmin: ["Admins can't be banned. Remove their admin access first.", true],
 };
 
 const TABS = [
   ["/admin", "Overview"],
   ["/admin/boosts", "Boosts and members"],
+  ["/admin/reports", "Reports"],
   ["/admin/reviews", "Reviews"],
   ["/admin/servers", "Servers"],
   ["/admin/announcement", "Announcement"],
-  ["/admin/webhooks", "Boost alerts"],
+  ["/admin/webhooks", "Discord alerts"],
   ["/admin/admins", "Admins and log"],
 ];
 

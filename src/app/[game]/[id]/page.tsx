@@ -9,6 +9,7 @@ import { ServerIcon } from "@/components/server-icon";
 import { CopyButton } from "@/components/copy-button";
 import { ServerHistory } from "@/components/server-history";
 import { BoostPanel, BoostPanelFallback } from "@/components/boost-panel";
+import { ReportSection } from "@/components/report-section";
 import { Reviews } from "@/components/reviews";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
@@ -255,6 +256,10 @@ async function ServerDetails({ params }: { params: PageProps<"/[game]/[id]">["pa
 
       <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-xl border border-border bg-surface" />}>
         <Reviews game={server.game} id={server.id} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <ReportSection game={server.game} id={server.id} />
       </Suspense>
     </article>
   );

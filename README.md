@@ -25,6 +25,16 @@ day. The limits are in `src/lib/reviews/config.ts`.
 The table is in the `reviews` schema (`db/reviews.sql`, applied as migrations `member_reviews` and
 `review_stats_rpc`). The home page shows the six newest reviews of ranked servers. Rows in the server lists show the average rating and review count.
 
+## Reports
+
+Signed-in members can report a server from its page. A reason of 10 to 500 characters is required. The rules match
+reviewing (Discord sign-in, account age, Discord membership, not banned), with one open report per member per server
+and up to 5 reports a day. The limits are in `src/lib/reports/config.ts`. Reports are only visible to admins, on
+`/admin/reports`, where they can be resolved or dismissed. Admins can also have each new report posted to a Discord
+channel by adding a webhook of type "Member reports" on the Discord alerts tab.
+
+The table is in the `reports` schema (`db/reports.sql`, to be applied as migration `server_reports`).
+
 ## Adding a game
 
 1. Add the game's id and metadata (name, accent colour, data source) to `src/lib/games.ts`.
@@ -55,10 +65,11 @@ Until both are set, nobody can boost.
 |---|---|
 | Overview | Member and boost totals, most boosted servers |
 | Boosts and members | Remove boosts, ban or unban people from boosting |
+| Reports | Read member reports of servers (with their reasons) and resolve or dismiss them |
 | Reviews | Hide, unhide or delete member reviews |
 | Servers | Hide servers from the site, or feature them on their game page |
 | Announcement | Switch a site-wide banner on or off |
-| Boost alerts | Add Discord webhooks that post a message for each boost, for all games or one game per channel |
+| Discord alerts | Add Discord webhooks that post a message for each boost or each member report, for all games or one game per channel |
 | Admins and log | Who has access, and every admin action. Only the owner can add or remove admins |
 
 The tables are in the `site_admin` schema (`db/admin.sql`, applied as migration `site_admin`). On a new database, run

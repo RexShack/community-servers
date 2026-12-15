@@ -98,3 +98,7 @@ create table site_admin.webhook (
   last_error text
 );
 alter table site_admin.webhook enable row level security;
+
+-- Webhooks can send boost alerts or member server reports (migration `site_admin_webhook_kind`).
+alter table site_admin.webhook
+  add column if not exists kind text not null default 'boost' check (kind in ('boost', 'report'));

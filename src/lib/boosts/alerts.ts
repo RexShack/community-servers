@@ -12,10 +12,10 @@ export const WEBHOOK_URL = /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com
 type Hook = { id: string; url: string; show_member: boolean };
 
 /** Server and member names are other people's text: no markdown, links or pings from them. */
-const plain = (s: string, max: number) => s.replace(/[\\`*_~|>[\]()#<:@]/g, "\\$&").slice(0, max);
+export const plain = (s: string, max: number) => s.replace(/[\\`*_~|>[\]()#<:@]/g, "\\$&").slice(0, max);
 
 /** Post to one webhook and note how it went, for the admin page. */
-async function post(hook: { id: string; url: string }, body: object): Promise<boolean> {
+export async function post(hook: { id: string; url: string }, body: object): Promise<boolean> {
   let error: string | null = null;
   try {
     if (!WEBHOOK_URL.test(hook.url)) throw new Error("Not a Discord webhook address");
@@ -45,7 +45,7 @@ export async function sendBoostAlert(server: ServerDetail, member: string) {
   try {
     const hooks = await db<Hook[]>`
       select id, url, show_member from site_admin.webhook
-      where enabled and (game is null or game = ${server.game})`;
+      where enabled and kind = 'boost' and (game is null or game = ${server.game})`;
     if (hooks.length === 0) return;
     const [total] = await db<{ n: number }[]>`
       select coalesce(sum(amount), 0)::int as n from boosts.boost
@@ -82,8 +82,15 @@ export async function sendBoostAlert(server: ServerDetail, member: string) {
 }
 
 /** A sample message, so an admin can check a webhook lands in the right channel. */
-export function sendTestAlert(hook: { id: string; url: string }) {
+export function sendTestAlert(hook: { id: string; url: string; kind?: string }) {
+  const report = hook.kind === "report";
   return post(hook, {
-    embeds: [{ title: "⚡ Test boost alert", description: `Boost alerts from ${SITE_NAME} will appear in this channel.`, color: 0x5865f2 }],
+    embeds: [
+      {
+        title: report ? "🚩 Test report alert" : "⚡ Test boost alert",
+        description: `${report ? "Server reports" : "Boost alerts"} from ${SITE_NAME} will appear in this channel.`,
+        color: 0x5865f2,
+      },
+    ],
   });
 }

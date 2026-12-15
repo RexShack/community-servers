@@ -73,6 +73,18 @@ export async function removeReview(f: FormData) {
   done("/admin/reviews", "removed");
 }
 
+/** Mark a member report as handled (resolved) or dismissed. */
+export async function handleReport(f: FormData) {
+  const admin = await requireAdmin();
+  const id = text(f, "id", 18);
+  const status = text(f, "status", 10);
+  if (!/^\d+$/.test(id) || (status !== "resolved" && status !== "dismissed")) done("/admin/reports", "bad");
+  await audited(admin, `${status} report`, `report #${id}`, (tx) => tx`
+    update reports.report set status = ${status}, handled_by = ${admin.discordId}, handled_at = now()
+    where id = ${id} and status = 'open'`);
+  done("/admin/reports", status === "resolved" ? "saved" : "dismissed");
+}
+
 export async function banMember(f: FormData) {
   const admin = await requireAdmin();
   const id = text(f, "discordId", 22);
@@ -164,12 +176,13 @@ export async function addWebhook(f: FormData) {
   const url = text(f, "url", 300);
   const game = text(f, "game", 10);
   const showMember = f.get("showMember") === "on";
+  const kind = text(f, "kind", 10) === "report" ? "report" : "boost";
   if (!label || (game && !isGameId(game))) done("/admin/webhooks", "bad");
   if (!WEBHOOK_URL.test(url)) done("/admin/webhooks", "badhook");
   // The URL is a secret, so it stays out of the activity log.
-  await audited(admin, "add webhook", `${label} (${game || "all games"})`, (tx) => tx`
-    insert into site_admin.webhook (label, url, game, show_member, created_by)
-    values (${label}, ${url}, ${game || null}, ${showMember}, ${admin.discordId})`);
+  await audited(admin, "add webhook", `${label} (${kind}, ${game || "all games"})`, (tx) => tx`
+    insert into site_admin.webhook (label, url, game, show_member, kind, created_by)
+    values (${label}, ${url}, ${game || null}, ${showMember}, ${kind}, ${admin.discordId})`);
   done("/admin/webhooks", "saved");
 }
 
@@ -197,7 +210,7 @@ export async function removeWebhook(f: FormData) {
 export async function testWebhook(f: FormData) {
   await requireAdmin();
   const id = hookId(f);
-  const [hook] = await sql()!<{ id: string; url: string }[]>`select id, url from site_admin.webhook where id = ${id}`;
+  const [hook] = await sql()!<{ id: string; url: string; kind: string }[]>`select id, url, kind from site_admin.webhook where id = ${id}`;
   if (!hook) done("/admin/webhooks", "bad");
   done("/admin/webhooks", (await sendTestAlert(hook)) ? "tested" : "testfail");
 }

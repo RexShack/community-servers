@@ -6,6 +6,7 @@ import {
   IP_BOOSTS_PER_DAY,
   MIN_DISCORD_ACCOUNT_AGE_DAYS,
 } from "@/lib/boosts/config";
+import { REPORT_MAX_LENGTH, REPORT_MIN_LENGTH, REPORTS_PER_DAY } from "@/lib/reports/config";
 import { REVIEW_MAX_LENGTH, REVIEW_MIN_LENGTH, REVIEWS_PER_DAY } from "@/lib/reviews/config";
 import { TOP_N } from "@/lib/servers";
 import { DISCORD_URL, SITE_NAME, pageMetadata } from "@/lib/site";
@@ -170,6 +171,24 @@ const sections = [
             Write about your own experience. Don&apos;t review a server you own or help run. Moderators can hide reviews
             that break the <Link href="/terms#reviews">rules</Link>.
           </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "reports",
+    title: "Reporting a server",
+    body: (
+      <>
+        <p>
+          If a server breaks the rules, for example fake player numbers, scams or offensive content, use Report this
+          server at the bottom of its page. You must give a reason of {REPORT_MIN_LENGTH} to {REPORT_MAX_LENGTH}{" "}
+          characters.
+        </p>
+        <ul>
+          <li>Reports go to the site admins only. They are not shown publicly.</li>
+          <li>You can have one open report per server, and send up to {REPORTS_PER_DAY} reports a day.</li>
+          <li>The same rules as reviewing apply: Discord sign-in, an account old enough and membership of our Discord.</li>
         </ul>
       </>
     ),
