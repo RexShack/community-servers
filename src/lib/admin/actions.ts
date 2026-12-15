@@ -186,6 +186,24 @@ export async function addWebhook(f: FormData) {
   done("/admin/webhooks", "saved");
 }
 
+export async function updateWebhook(f: FormData) {
+  const admin = await requireAdmin();
+  const id = hookId(f);
+  const label = text(f, "label", 60);
+  const url = text(f, "url", 300);
+  const game = text(f, "game", 10);
+  const showMember = f.get("showMember") === "on";
+  const kind = text(f, "kind", 10) === "report" ? "report" : "boost";
+  if (!label || (game && !isGameId(game))) done("/admin/webhooks", "bad");
+  // A blank URL keeps the saved one. The URL is a secret, so it stays out of the activity log.
+  if (url && !WEBHOOK_URL.test(url)) done("/admin/webhooks", "badhook");
+  await audited(admin, "edit webhook", `#${id} ${label} (${kind}, ${game || "all games"})${url ? ", new URL" : ""}`, (tx) => tx`
+    update site_admin.webhook set label = ${label}, game = ${game || null}, show_member = ${showMember}, kind = ${kind},
+      url = coalesce(${url || null}, url), last_error = case when ${url !== ""} then null else last_error end
+    where id = ${id}`);
+  done("/admin/webhooks", "saved");
+}
+
 /** The webhook id from the form, checked. */
 function hookId(f: FormData) {
   const id = text(f, "id", 18);
