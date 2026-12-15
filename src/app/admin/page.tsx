@@ -1,5 +1,6 @@
 import { AdminShell, Panel, Rows } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
+import { BOOST_WINDOW_DAYS } from "@/lib/boosts/config";
 import { sql } from "@/lib/db";
 
 export default async function AdminOverview() {
@@ -17,7 +18,7 @@ export default async function AdminOverview() {
     db<{ game: string; ext_id: string; name: string | null; boosts: number }[]>`
       select b.game, b.ext_id, s.name, sum(b.amount)::int as boosts from boosts.boost b
       left join stats.server s on s.game = b.game and s.ext_id = b.ext_id
-      where b.created_at > now() - interval '30 days'
+      where b.created_at > now() - make_interval(days => ${BOOST_WINDOW_DAYS})
       group by 1, 2, 3 order by 4 desc limit 10`,
   ]);
   const stats = [
@@ -38,7 +39,7 @@ export default async function AdminOverview() {
           </div>
         ))}
       </dl>
-      <Panel title="Most boosted, last 30 days">
+      <Panel title={`Most boosted, last ${BOOST_WINDOW_DAYS} days`}>
         <Rows
           head={["Game", "Server", "Boosts"]}
           rows={top.map((t) => [t.game, t.name ?? t.ext_id, t.boosts])}

@@ -6,6 +6,7 @@ import { ServerIcon } from "./server-icon";
 import { PlayerBar } from "./player-bar";
 import { RankBadge } from "./rank-badge";
 import { DiscordIcon } from "./discord-icon";
+import { BOOST_WINDOW_DAYS } from "@/lib/boosts/config";
 import { BoostIcon } from "./boost-button";
 import { TrendUp } from "./trending-list";
 
@@ -68,7 +69,7 @@ export function ServerRow({ server, allTrends = false }: { server: ServerSummary
               {server.boosts > 0 && (
                 <span
                   className="relative z-10 inline-flex shrink-0 items-center gap-0.5 rounded bg-accent/15 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-accent"
-                  title={`${server.boosts} member ${server.boosts === 1 ? "boost" : "boosts"} in the last 30 days`}
+                  title={`${server.boosts} member ${server.boosts === 1 ? "boost" : "boosts"} in the last ${BOOST_WINDOW_DAYS} days`}
                 >
                   <BoostIcon className="h-3 w-3" />
                   {server.boosts}
