@@ -15,6 +15,7 @@ import { getListing } from "@/lib/listing";
 import { categoriesFor, MIN_INDEXED } from "@/lib/categories";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
+import { Pagination } from "@/components/pagination";
 import { absoluteUrl, pageMetadata } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -166,6 +167,7 @@ async function Rankings({
         initialSort={trending ? initialSort : undefined}
         trendingNote={trending ? `average players, last ${trending.window} vs ${trending.versus}` : null}
       />
+      <Pagination game={game} current={1} total={servers.length} />
       <nav aria-label={`Browse ${GAMES[game].name} servers`} className="mt-10">
         <h2 className="text-sm font-semibold">Browse {GAMES[game].name} servers by</h2>
         <ul className="mt-3 flex flex-wrap gap-2">

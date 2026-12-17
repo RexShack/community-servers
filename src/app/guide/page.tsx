@@ -38,7 +38,7 @@ const sections = [
             The <Link href="/">home page</Link> shows live player totals, the servers trending now, the latest member
             reviews and the top 10 for each game.
           </li>
-          <li>Each game page has the full ranking of up to {TOP_N} servers.</li>
+          <li>Each game page has the full ranking of up to {TOP_N} servers, also split into numbered pages at the bottom.</li>
           <li>Click a server to see its own page.</li>
         </ul>
         <p>Some sections only appear once there is something to show, such as trends or reviews.</p>
